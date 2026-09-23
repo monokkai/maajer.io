@@ -14,7 +14,7 @@ const timeline = [
   },
 ];
 
-export const Bio = () => {
+const Bio = () => {
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-lg">Bio</h2>
@@ -31,3 +31,5 @@ export const Bio = () => {
     </div>
   );
 };
+
+export default Bio;
