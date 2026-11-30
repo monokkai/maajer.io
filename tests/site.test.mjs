@@ -255,3 +255,13 @@ test("post page: framed hero, reading time, link to the next post", () => {
   assert.match(spain, /blog\/spain<\/span>/);
   assert.match(spain, /<a[^>]*href="\/blog\/my-story"[^>]*>[\s\S]*?My Story/);
 });
+
+test("vercel.json pins the Astro build so a stale dashboard override can't run `next build`", () => {
+  const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));
+  assert.equal(cfg.framework, "astro");
+  assert.equal(cfg.buildCommand, "npm run build");
+  assert.equal(cfg.outputDirectory, "dist");
+  assert.equal(cfg.installCommand, "npm install");
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  assert.equal(pkg.scripts.build, "astro build");
+});
