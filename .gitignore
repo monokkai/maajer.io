@@ -1,31 +1,26 @@
-# build output
 dist/
-# generated types
 .astro/
 
-# dependencies
 node_modules/
 
-# logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# env files
 .env*
 
-# vercel
 .vercel
 
-# macOS
 .DS_Store
 
-# editors
 .idea/
 
-# editor and AI assistant config (kept locally, not in the repo)
 .vscode/
 .claude/
 CLAUDE.md
 AGENTS.md
+.remember/
+.superpowers/
+docs/
+todo

@@ -305,22 +305,16 @@ test("gear item page: small image, no big frame", () => {
   assert.doesNotMatch(html, /aspect-\[16\/10\]/);
 });
 
-test("works: Mobile Git Core is listed first and links to its repo", () => {
+test("works: agenda app (Monokky) first with its collage, Mobile Git Core second", () => {
   const html = read("works/index.html");
-  assert.ok(html.includes("Mobile Git Core"));
-  assert.match(
-    html,
-    /<a[^>]*href="https:\/\/github\.com\/monokkai\/mobile-git-core"[^>]*target="_blank"/,
-    "selected by default with a live link",
-  );
-  for (const s of ["libgit2", "UniFFI", "Swift"])
-    assert.ok(html.includes(s), s);
-  const listOrder = [
-    ...html.matchAll(
-      /leading-snug whitespace-nowrap md:whitespace-normal">([^<]+)</g,
-    ),
-  ].map((m) => m[1]);
-  assert.equal(listOrder[0], "Mobile Git Core");
+  const listOrder = [...html.matchAll(/leading-snug whitespace-nowrap md:whitespace-normal">([^<]+)</g)].map((m) => m[1]);
+  assert.equal(listOrder[1], "Mobile Git Core"); // first project's name is the owner's (currently "Monokky")
+  assert.ok(!html.includes("agenda-app-apple"), "private repo: no link, no address");
+  assert.match(html, />no public repo</, "frame label for a private repo");
+  assert.match(html, /available on request/i);
+  assert.match(html, /<img[^>]*src="\/_astro\/agenda-app\.[^"]+"/, "collage shown in the frame");
+  assert.ok(html.includes("github.com/monokkai/mobile-git-core"));
+  for (const s of ["SwiftUI", "SwiftData", "libgit2", "UniFFI"]) assert.ok(html.includes(s), s);
 });
 
 // --- final review fixes ------------------------------------------------------------

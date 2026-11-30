@@ -113,7 +113,7 @@ function ProjectDetails({ work }: { work: Work }) {
 						View on GitHub <Arrow />
 					</a>
 				) : (
-					<span className="text-muted">No public repo for this one.</span>
+					<span className="text-muted">No public repo — the code is available on request.</span>
 				)}
 			</p>
 		</div>

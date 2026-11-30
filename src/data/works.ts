@@ -1,35 +1,38 @@
 import type { ImageMetadata } from 'astro';
-import cliImg from '../assets/works/cli.png';
+import agendaImg from '../assets/works/agenda-app.jpg';
 import csConsoleImg from '../assets/works/cs-console.png';
 import fitnessImg from '../assets/works/fitness-site.png';
 import ticketsImg from '../assets/works/inprogress.jpg';
 import microsImg from '../assets/works/micros.png';
-import mockmateImg from '../assets/works/mockmate.png';
 
 export type Work = {
 	slug: string;
 	name: string;
-	/** Short type label under the name, e.g. "Library". */
 	kind: string;
 	description: string;
 	tags: string[];
-	/** Project link (the owner's original links). No link = shown as "no public repo". */
 	href?: string;
-	/** Screenshot from the previous portfolio site. */
 	image?: ImageMetadata;
 	status?: string;
-	/** Services the project is split into, each with its own repo (shown as a badge row of links). */
 	services?: { name: string; href: string }[];
-	/** Kept in the data but not shown on the site (owner's call, for now). */
 	hidden?: boolean;
 };
 
-/** What the Works island receives: the image becomes an optimized URL. */
 export type WorkView = Omit<Work, 'image'> & { imageSrc?: string };
 
 export const repoLabel = (w: { href?: string }) => (w.href ? w.href.replace(/^https?:\/\//, '') : 'no public repo');
 
 export const works: Work[] = [
+	{
+		slug: 'agenda-app',
+		name: 'Monokky',
+		kind: 'Mobile app',
+		description:
+			'Cross-platform app for creating agendas, tasks and events — this is the iOS version. Plan your day on a year wall with streaks, track habits, keep daily notes and a journal, run projects with milestones and a Kanban board, and see what your subscriptions cost per month. Offline-first: everything lives in a local database on the device, with JSON backups you own.',
+		tags: ['Swift', 'SwiftUI', 'Kotlin', 'Android', 'iOS'],
+		image: agendaImg,
+		status: 'In progress',
+	},
 	{
 		slug: 'mobile-git-core',
 		name: 'Mobile Git Core',
@@ -39,28 +42,6 @@ export const works: Work[] = [
 		tags: ['Rust', 'libgit2', 'UniFFI', 'Swift', 'iOS', 'XCFramework'],
 		href: 'https://github.com/monokkai/mobile-git-core',
 		status: 'In progress',
-	},
-	{
-		slug: 'mockmate',
-		name: 'Mockmate',
-		kind: 'Library',
-		description:
-			'Universal library for generating test data with filtering and customization. Supports JS, TS, and React.',
-		tags: ['TypeScript', 'React', 'Library'],
-		href: 'https://github.com/monokkai/mockmate',
-		hidden: true,
-		image: mockmateImg,
-	},
-	{
-		slug: 'devsecops-cli',
-		name: 'DevSecOps CLI Tool',
-		kind: 'CLI tool',
-		description:
-			'Fast Rust-powered CLI for git workflows, Docker container management, security scanning, JWT generation, and HTTP requests — all in one tool.',
-		tags: ['Rust', 'Terminal', 'CLI'],
-		href: 'https://github.com/monokkai/devsecops-cli',
-		hidden: true,
-		image: cliImg,
 	},
 	{
 		slug: 'metrics-pipeline',
