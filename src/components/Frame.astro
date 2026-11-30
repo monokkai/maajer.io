@@ -1,0 +1,12 @@
+---
+// Thin ink frame with a soft offset shadow — the same treatment as the Works preview window.
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['overflow-hidden rounded-lg border border-fg/60 bg-surface shadow-[3px_3px_0_0_var(--color-line)]', className]}>
+	<slot />
+</div>

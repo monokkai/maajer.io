@@ -1,0 +1,29 @@
+---
+import type { ImageMetadata } from 'astro';
+import BackLink from '../components/BackLink.astro';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	title: string;
+	description?: string;
+	image?: ImageMetadata;
+	backHref: string;
+	backLabel: string;
+	/** Small line above the title (a date, "future gear upgrade", …). */
+	kicker?: string;
+}
+
+const { title, description, image, backHref, backLabel, kicker } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} image={image}>
+	<article class="mx-auto max-w-2xl">
+		<BackLink href={backHref} label={backLabel} />
+		<header class="mt-6">
+			{kicker && <p class="mb-2 text-sm text-muted">{kicker}</p>}
+			<h1 class="font-display text-[2.6rem] leading-none sm:text-[3.25rem]">{title}</h1>
+			{description && <p class="mt-3 text-lg">{description}</p>}
+		</header>
+		<slot />
+	</article>
+</BaseLayout>

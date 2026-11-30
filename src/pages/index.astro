@@ -1,0 +1,45 @@
+---
+import HeroArt from "../components/HeroArt.astro";
+import { skills, type SkillLevel } from "../data/profile";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const levels: Record<SkillLevel, number> = {
+  Experienced: 3,
+  Intermediate: 2,
+  Basic: 1,
+};
+---
+
+<BaseLayout>
+  <section class="pt-12 text-center sm:pt-20">
+    <h1 class="font-display text-[2.6rem] leading-none sm:text-[3.25rem]">
+      ¡Hi folks! It's Maaj.
+    </h1>
+    <p class="mt-3">I'm a Full-Stack Mobile developer.</p>
+    <div class="mt-10">
+      <HeroArt />
+    </div>
+  </section>
+
+  <section class="mt-12 text-center">
+    <h2 class="font-display text-2xl leading-none">Skills</h2>
+    <ul class="mx-auto mt-3 grid max-w-md gap-x-8 text-left text-sm sm:grid-cols-2">
+      {skills.map((skill) => (
+        <li class="flex items-center justify-between gap-3 border-b border-dashed border-line py-1.5">
+          <span>{skill.name}</span>
+          <span class="flex gap-[3px]" title={skill.level}>
+            {[1, 2, 3].map((n) => (
+              <span
+                class:list={[
+                  "size-1.5",
+                  n <= levels[skill.level] ? "bg-accent" : "bg-fg/30",
+                ]}
+              />
+            ))}
+            <span class="sr-only">{skill.level}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

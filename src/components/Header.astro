@@ -1,0 +1,26 @@
+---
+import { NAV_LINKS } from '../consts';
+
+const raw = Astro.url.pathname;
+const path = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+---
+
+<header class="pt-5 pb-2">
+	<nav aria-label="Main" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 text-sm">
+		{
+			NAV_LINKS.map((l) => (
+				<a
+					href={l.href}
+					aria-current={isActive(l.href) ? 'page' : undefined}
+					class:list={[
+						'py-1.5 underline-offset-[6px] transition-colors hover:underline',
+						isActive(l.href) ? 'underline decoration-1' : 'text-fg/80',
+					]}
+				>
+					{l.label}
+				</a>
+			))
+		}
+	</nav>
+</header>

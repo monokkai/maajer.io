@@ -1,30 +1,53 @@
 {
   "name": "maajer.io",
-  "version": "0.1.0",
+  "description": "Personal website of Maajer, a Software Engineer and bloger.",
+  "author": "monokkai",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/monokkai/maajer.io"
+  },
+  "homepage": "https://maajer.vercel.app/",
+  "keywords": [
+    "blog",
+    "software engineer",
+    "maajer"
+  ],
+  "type": "module",
+  "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "astro build && node --test 'tests/*.test.mjs'",
+    "astro": "astro",
+    "hero": "node scripts/dither-hero.mjs"
   },
   "dependencies": {
-    "@chakra-ui/icons": "^2.2.4",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
-    "motion": "^12.43.0",
-    "next": "16.2.10",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "@vercel/speed-insights": "^2.1.0",
+    "astro": "^7.4.12",
+    "motion": "^14.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.5",
+    "simple-icons": "^16.39.0",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.10",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3"
   }
 }

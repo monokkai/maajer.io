@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import PageHeader from '../../components/PageHeader.astro';
+import ToolItem from '../../components/ToolItem.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const all = (await getCollection('gear')).sort((a, b) => a.data.order - b.data.order);
+const using = all.filter((g) => g.data.status === 'using');
+const wishlist = all.filter((g) => g.data.status === 'wishlist');
+---
+
+<BaseLayout title="Gear" description="Software and hardware I use daily.">
+	<PageHeader title="Gear" subtitle="Software and hardware I use daily." />
+
+	<ul class="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+		{
+			using.map((entry) => (
+				<li>
+					<ToolItem entry={entry} />
+				</li>
+			))
+		}
+	</ul>
+
+	{
+		wishlist.length > 0 && (
+			<section class="mt-14">
+				<h2 class="font-display text-3xl leading-none">Future gear upgrades</h2>
+				<p class="mt-2">Gear I'd like to buy in the future once my channel grows :)</p>
+				<ul class="mt-4 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+					{wishlist.map((entry) => (
+						<li>
+							<ToolItem entry={entry} />
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+</BaseLayout>

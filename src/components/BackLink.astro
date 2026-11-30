@@ -1,0 +1,13 @@
+---
+interface Props {
+	href: string;
+	label: string;
+}
+
+const { href, label } = Astro.props;
+---
+
+<a href={href} class="group -ml-1 inline-flex items-center gap-1.5 px-1 py-2 text-sm underline-offset-4 hover:underline">
+	<span aria-hidden="true" class="transition-transform group-hover:-translate-x-1">←</span>
+	{label}
+</a>

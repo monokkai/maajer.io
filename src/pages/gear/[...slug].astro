@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import BlogPage from '../../layouts/BlogPage.astro';
+
+export async function getStaticPaths() {
+	const gear = await getCollection('gear');
+	return gear.map((entry) => ({ params: { slug: entry.id }, props: entry }));
+}
+
+type Props = CollectionEntry<'gear'>;
+
+const entry = Astro.props;
+const { Content } = await render(entry);
+const { title, description, thumbnail, href, status } = entry.data;
+---
+
+<BlogPage
+	title={title}
+	description={description}
+	image={thumbnail}
+	backHref="/gear"
+	backLabel="gear"
+	kicker={status === 'wishlist' ? 'Future gear upgrade' : 'Gear I use'}
+>
+	<div class="mt-8 grid size-32 place-items-center rounded-xl border border-line bg-surface p-4">
+		<Image src={thumbnail} alt={title} width={256} height={256} class="size-24 object-contain" loading="eager" />
+	</div>
+	<div class="prose mt-8">
+		<Content />
+	</div>
+	<p class="mt-8">
+		<a href={href} target="_blank" rel="noopener noreferrer" class="rounded-md border border-line px-3 py-1.5 text-sm transition-colors hover:border-fg">Buy</a>
+	</p>
+</BlogPage>

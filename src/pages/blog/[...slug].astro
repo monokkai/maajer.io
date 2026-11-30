@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BrowserFrame from '../../components/BrowserFrame.astro';
+import BlogPage from '../../layouts/BlogPage.astro';
+import { dateLine, getPosts, type Post, postPath, readingTime } from '../../lib/blog';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return posts.map((post, i) => {
+		const next = posts[i + 1] ?? (posts.length > 1 ? posts[0] : undefined);
+		return { params: { slug: post.id }, props: { post, next } };
+	});
+}
+
+interface Props {
+	post: Post;
+	next?: Post;
+}
+
+const { post, next } = Astro.props;
+const { Content } = await render(post);
+const { title, description, heroImage } = post.data;
+---
+
+<BlogPage
+	title={title}
+	description={description}
+	image={heroImage}
+	backHref="/blog"
+	backLabel="blog"
+	kicker={`${dateLine(post)} / ${readingTime(post)}`}
+>
+	{
+		heroImage && (
+			<BrowserFrame label={`maajer.io${postPath(post)}`} class="mt-8">
+				<Image src={heroImage} alt="" width={1200} loading="eager" class="aspect-[16/9] w-full object-cover object-[center_65%]" />
+			</BrowserFrame>
+		)
+	}
+	<div class="prose prose-signoff mt-10">
+		<Content />
+	</div>
+	{
+		next && (
+			<a href={postPath(next)} class="group mt-14 flex items-center justify-between gap-4 border-t border-fg/60 pt-5">
+				<span>
+					<span class="block text-sm text-muted">Read next</span>
+					<span class="block font-display text-2xl leading-tight underline-offset-4 group-hover:underline">{next.data.title}</span>
+				</span>
+				<span aria-hidden="true" class="font-display text-3xl transition-transform group-hover:translate-x-1">→</span>
+			</a>
+		)
+	}
+</BlogPage>

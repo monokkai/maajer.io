@@ -1,0 +1,27 @@
+---
+import { SITE_TITLE, SOCIAL_LINKS } from "../consts";
+
+const links = [
+  { text: "GitHub", href: SOCIAL_LINKS.github },
+  { text: "LinkedIn", href: SOCIAL_LINKS.linkedin },
+  { text: "YouTube", href: SOCIAL_LINKS.youtube },
+];
+---
+
+<footer class="container-page flex flex-col items-center gap-2 pb-10 text-center text-sm text-muted">
+  <div class="flex gap-4">
+    {links.map((l) => (
+      <a
+        href={l.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline-offset-4 hover:text-fg hover:underline"
+      >
+        {l.text}
+      </a>
+    ))}
+  </div>
+  <p>
+    © {new Date().getFullYear()} {SITE_TITLE}. All rights reserved.
+  </p>
+</footer>

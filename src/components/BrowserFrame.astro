@@ -1,0 +1,21 @@
+---
+// Browser-window frame (dots, address label, ↗) — same look as the Works preview.
+interface Props {
+	label: string;
+	href?: string;
+	class?: string;
+}
+
+const { label, href, class: className } = Astro.props;
+---
+
+<div class:list={['overflow-hidden rounded-lg border border-fg/60 bg-bg shadow-[3px_3px_0_0_var(--color-line)]', className]}>
+	<div class="flex items-center gap-3 border-b border-fg/60 px-3 py-1.5 font-display text-base leading-none">
+		<span aria-hidden="true" class="tracking-[0.2em]">•••</span>
+		<span class="min-w-0 flex-1 truncate text-center">{label}</span>
+		{href ? <a href={href} aria-hidden="true" tabindex="-1" class="p-1">↗</a> : <span class="w-5" aria-hidden="true" />}
+	</div>
+	<div class="bg-surface">
+		<slot />
+	</div>
+</div>

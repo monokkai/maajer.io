@@ -1,0 +1,23 @@
+---
+import BlogCard from "../../components/BlogCard.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPosts } from "../../lib/blog";
+
+const posts = await getPosts();
+---
+
+<BaseLayout
+  title="Blog"
+  description="Posts about my life, moving to Spain and becoming a software engineer."
+>
+  <PageHeader title="Blog" subtitle="Little stories from my life and work." />
+
+  <ul class="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    {posts.map((entry) => (
+      <li>
+        <BlogCard entry={entry} />
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

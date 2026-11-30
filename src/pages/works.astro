@@ -1,0 +1,35 @@
+---
+import { getImage } from "astro:assets";
+import WorksExplorer from "../components/WorksExplorer";
+import { oldWorks, works, type Work, type WorkView } from "../data/works";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const toView = async ({ image, ...w }: Work): Promise<WorkView> => ({
+  ...w,
+  imageSrc: image
+    ? (await getImage({ src: image, width: 1200, format: "webp" })).src
+    : undefined,
+});
+const visible = (w: Work) => !w.hidden;
+const current = await Promise.all(works.filter(visible).map(toView));
+const older = await Promise.all(oldWorks.filter(visible).map(toView));
+---
+
+<BaseLayout
+  title="Works"
+  description="Projects I've built or am building."
+  wide
+>
+  <header class="pt-6 sm:pt-10">
+    <h1 class="font-display text-[3rem] leading-none sm:text-[4rem]">
+      Library of my works.
+    </h1>
+    <p class="mt-3 text-lg">
+      Projects I've built or am building. Have a look :)
+    </p>
+  </header>
+
+  <div class="mt-10">
+    <WorksExplorer client:load works={current} older={older} />
+  </div>
+</BaseLayout>
