@@ -4,7 +4,11 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 export const read = (path) => readFileSync(`dist/${path}`, "utf8");
 const imgTags = (html) => html.match(/<img\b[^>]*>/g) || [];
-const allCss = () => readdirSync("dist/_astro").filter((f) => f.endsWith(".css")).map((f) => read(`_astro/${f}`)).join("");
+const allCss = () =>
+  readdirSync("dist/_astro")
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => read(`_astro/${f}`))
+    .join("");
 
 test("build emits home, rss and sitemap", () => {
   assert.ok(existsSync("dist/index.html"));
@@ -13,7 +17,13 @@ test("build emits home, rss and sitemap", () => {
 });
 
 test("no Next.js leftovers", () => {
-  for (const f of ["app", "next.config.ts", "wrangler.jsonc", "postcss.config.mjs", "eslint.config.mjs"])
+  for (const f of [
+    "app",
+    "next.config.ts",
+    "wrangler.jsonc",
+    "postcss.config.mjs",
+    "eslint.config.mjs",
+  ])
     assert.ok(!existsSync(f), f);
 });
 
@@ -22,7 +32,8 @@ test("no Next.js leftovers", () => {
 test("light theme only: paper + deep navy ink, no purple, no dark theme or toggle", () => {
   const css = allCss();
   const html = read("index.html");
-  for (const v of ["#fdfcf9", "#1e3a5f"]) assert.match(css, new RegExp(v, "i"), v);
+  for (const v of ["#fdfcf9", "#1e3a5f"])
+    assert.match(css, new RegExp(v, "i"), v);
   assert.doesNotMatch(css, /#3b4bd8|#0b7a75|#202023|#a7b4ff/i);
   assert.doesNotMatch(html, /localStorage|Toggle (light and dark )?theme/i);
   assert.match(html + css, /VT323/);
@@ -33,8 +44,17 @@ test("light theme only: paper + deep navy ink, no purple, no dark theme or toggl
 test("navbar: centered lowercase links, no name, no JS", () => {
   const html = read("index.html");
   const header = (html.match(/<header[\s\S]*?<\/header>/) || [""])[0];
-  for (const [href, label] of [["/", "home"], ["/works", "works"], ["/gear", "gear"], ["/blog", "blog"]])
-    assert.match(header, new RegExp(`<a[^>]*href="${href}"[^>]*>\\s*${label}\\s*<`), href);
+  for (const [href, label] of [
+    ["/", "home"],
+    ["/works", "works"],
+    ["/gear", "gear"],
+    ["/blog", "blog"],
+  ])
+    assert.match(
+      header,
+      new RegExp(`<a[^>]*href="${href}"[^>]*>\\s*${label}\\s*<`),
+      href,
+    );
   assert.match(header, /justify-center/);
   assert.doesNotMatch(header, /Egør Määjer|<astro-island/);
 });
@@ -51,7 +71,14 @@ test("social links: owner's YouTube channel, no old channel, no Discord", () => 
 
 // --- content that must survive ----------------------------------------------
 
-const gear = ["k-and-f-concept-67", "dji-mic", "iphone-17-pro-max", "macbook-pro-16-m1-pro", "sony-zv-e10-ii", "sigma-18-50mm-f2-8"];
+const gear = [
+  "k-and-f-concept-67",
+  "dji-mic",
+  "iphone-17-pro-max",
+  "macbook-pro-16-m1-pro",
+  "sony-zv-e10-ii",
+  "sigma-18-50mm-f2-8",
+];
 
 test("gear list links every item to its page", () => {
   const html = read("gear/index.html");
@@ -62,21 +89,36 @@ test("each gear page has title, image and external Buy link", () => {
   for (const g of gear) {
     const html = read(`gear/${g}/index.html`);
     assert.match(html, /<h1/, g);
-    assert.ok(imgTags(html).some((t) => /src="\/_astro\//.test(t)), `${g} image`);
-    assert.match(html, /<a[^>]*href="https?:\/\/[^"]+"[^>]*target="_blank"[^>]*>[\s\S]{0,60}Buy/, g);
+    assert.ok(
+      imgTags(html).some((t) => /src="\/_astro\//.test(t)),
+      `${g} image`,
+    );
+    assert.match(
+      html,
+      /<a[^>]*href="https?:\/\/[^"]+"[^>]*target="_blank"[^>]*>[\s\S]{0,60}Buy/,
+      g,
+    );
   }
 });
 
 test("old blog URLs and content", () => {
   const story = read("blog/my-story/index.html");
-  assert.ok(story.includes("My Story") && story.includes(`${new Date().getFullYear() - 2008}`));
+  assert.ok(
+    story.includes("My Story") &&
+      story.includes(`${new Date().getFullYear() - 2008}`),
+  );
   const spain = read("blog/spain/index.html");
-  assert.ok(spain.includes("Moving to Spain") && spain.includes("September 2026"));
+  assert.ok(
+    spain.includes("Moving to Spain") && spain.includes("September 2026"),
+  );
 });
 
 test("blog list and rss", () => {
   const list = read("blog/index.html");
-  assert.ok(list.includes('href="/blog/my-story"') && list.includes('href="/blog/spain"'));
+  assert.ok(
+    list.includes('href="/blog/my-story"') &&
+      list.includes('href="/blog/spain"'),
+  );
   const rss = read("rss.xml");
   assert.ok(rss.includes("Moving to Spain") && rss.includes("My Story"));
 });
@@ -93,9 +135,28 @@ test("home: centered hi + short title + small sketch + compact skills — nothin
   assert.match(main, /<h1[^>]*>\s*¡?hi[^<]+<\/h1>/i); // greeting wording is the owner's
   assert.match(main, /I(&#39;|')m a full-?stack mobile developer/i);
   assert.match(main, />Skills</);
-  for (const sk of ["TypeScript", "Python", "Swift", "Kotlin", "AWS", "Go", "Rust"]) assert.ok(main.includes(sk), sk);
-  assert.match(main, /<ul[^>]*max-w-(sm|md)[^>]*text-(xs|sm)/, "compact skills list");
-  for (const gone of [">Work<", ">Bio<", ">I ♥<", ">On the web<", "based in Alicante"])
+  for (const sk of [
+    "TypeScript",
+    "Python",
+    "Swift",
+    "Kotlin",
+    "AWS",
+    "Go",
+    "Rust",
+  ])
+    assert.ok(main.includes(sk), sk);
+  assert.match(
+    main,
+    /<ul[^>]*max-w-(sm|md)[^>]*text-(xs|sm)/,
+    "compact skills list",
+  );
+  for (const gone of [
+    ">Work<",
+    ">Bio<",
+    ">I ♥<",
+    ">On the web<",
+    "based in Alicante",
+  ])
     assert.ok(!main.includes(gone), `should be gone: ${gone}`);
 });
 
@@ -110,31 +171,60 @@ test("hero art is a mask colored by the accent token", () => {
 
 // --- Works (sarahli.ca layout, craftz.dog badges) ------------------------------
 
-const allWorks = ["Go &amp; C++ Metrics Pipeline", "NestJS Microservices", "Fitness Site", "C# Console File Manager"];
-const hiddenWorks = ["Mockmate", "DevSecOps CLI Tool", "E2E Tickets Selling App"];
-const oldLinks = ["monokkai/Nest.js-Microservices-Arcitecture", "monokkai/fitness-site-front", "monokkai/go-cpp-metrics-pipeline"];
-const deadRepos = ["e2e-tickets", "nestjs-microservices", "fitness-site", "file-manager", "final-nestjs-project"];
+const allWorks = [
+  "Go &amp; C++ Metrics Pipeline",
+  "NestJS Microservices",
+  "Fitness Site",
+  "C# Console File Manager",
+];
+const hiddenWorks = [
+  "Mockmate",
+  "DevSecOps CLI Tool",
+  "E2E Tickets Selling App",
+];
+const oldLinks = [
+  "monokkai/Nest.js-Microservices-Arcitecture",
+  "monokkai/fitness-site-front",
+  "monokkai/go-cpp-metrics-pipeline",
+];
+const deadRepos = [
+  "e2e-tickets",
+  "nestjs-microservices",
+  "fitness-site",
+  "file-manager",
+  "final-nestjs-project",
+];
 
 test("works: title, every project listed server-side, interactive island", () => {
   const html = read("works/index.html");
   assert.match(html, /<h1[^>]*font-display[^>]*>[^<]+<\/h1>/); // title wording is the owner's
   for (const n of allWorks) assert.ok(html.includes(n), n);
-  for (const n of hiddenWorks) assert.ok(!html.includes(n), `hidden for now: ${n}`);
+  for (const n of hiddenWorks)
+    assert.ok(!html.includes(n), `hidden for now: ${n}`);
   assert.match(html, /<astro-island/);
   assert.ok(!html.includes("✦"), "old star marker replaced");
-  assert.match(html, /<span[^>]*font-display[^>]*>\s*&gt;\s*<\/span>/, "terminal prompt marker");
+  assert.match(
+    html,
+    /<span[^>]*font-display[^>]*>\s*&gt;\s*<\/span>/,
+    "terminal prompt marker",
+  );
 });
 
 test("works: uses the owner's old project links and no dead ones", () => {
   const html = read("works/index.html");
   for (const l of oldLinks) assert.ok(html.includes(`github.com/${l}`), l);
-  for (const r of deadRepos) assert.doesNotMatch(html, new RegExp(`monokkai/${r}(&quot;|")`), r);
+  for (const r of deadRepos)
+    assert.doesNotMatch(html, new RegExp(`monokkai/${r}(&quot;|")`), r);
 });
 
 test("works: project screenshots from the old site are shown", () => {
   const html = read("works/index.html");
   for (const img of ["micros", "fitness-site", "cs-console"])
-    assert.match(html, new RegExp(`/_astro/${img}\\.[^"&]*\\.(webp|png|jpg)`), img);
+    assert.match(
+      html,
+      new RegExp(`/_astro/${img}\\.[^"&]*\\.(webp|png|jpg)`),
+      img,
+    );
 });
 
 test("works: selected project shows a browser frame and craftz-style badges", () => {
@@ -146,7 +236,13 @@ test("works: selected project shows a browser frame and craftz-style badges", ()
 // --- other pages share the look ------------------------------------------------
 
 test("gear, blog, post and 404 titles use the display font; no leftover old classes", () => {
-  for (const page of ["gear/index.html", "gear/dji-mic/index.html", "blog/index.html", "blog/spain/index.html", "404.html"]) {
+  for (const page of [
+    "gear/index.html",
+    "gear/dji-mic/index.html",
+    "blog/index.html",
+    "blog/spain/index.html",
+    "404.html",
+  ]) {
     const html = read(page);
     assert.match(html, /<h1[^>]*class="[^"]*font-display/, page);
     assert.doesNotMatch(html, /lightGray|darkGray|w-\[90%\]/, page);
@@ -160,15 +256,40 @@ test("post body is styled prose", () => {
 
 test("works: Fitness Site lists its microservices with real repo links", () => {
   const html = read("works/index.html");
-  for (const s of ["API gateway", "auth", "users", "training", "rewards", "notification", "cookie", "guards", "NGINX"])
+  for (const s of [
+    "API gateway",
+    "auth",
+    "users",
+    "training",
+    "rewards",
+    "notification",
+    "cookie",
+    "guards",
+    "NGINX",
+  ])
     assert.ok(html.includes(s), s);
-  for (const repo of ["Api-Gateway", "Auth", "Users", "Training", "Rewards", "Notification", "Cookie", "Guards", "Nginx"])
-    assert.ok(html.includes(`github.com/monokkai/Fitness-Site-${repo}-Service`), repo);
+  for (const repo of [
+    "Api-Gateway",
+    "Auth",
+    "Users",
+    "Training",
+    "Rewards",
+    "Notification",
+    "Cookie",
+    "Guards",
+    "Nginx",
+  ])
+    assert.ok(
+      html.includes(`github.com/monokkai/Fitness-Site-${repo}-Service`),
+      repo,
+    );
 });
 
 test("gear: minimal rows like the old site — small icon, name, description, Buy", () => {
   const html = read("gear/index.html");
-  const icons = imgTags(html).filter((t) => /class="[^"]*\bsize-full\b/.test(t));
+  const icons = imgTags(html).filter((t) =>
+    /class="[^"]*\bsize-full\b/.test(t),
+  );
   assert.ok(icons.length >= 6, `small icons: ${icons.length}`);
   const buys = html.match(/<a[^>]*target="_blank"[^>]*>\s*Buy\s*<\/a>/g) || [];
   assert.ok(buys.length >= 6, `Buy buttons: ${buys.length}`);
@@ -177,16 +298,28 @@ test("gear: minimal rows like the old site — small icon, name, description, Bu
 
 test("gear item page: small image, no big frame", () => {
   const html = read("gear/dji-mic/index.html");
-  assert.ok(imgTags(html).some((t) => /class="[^"]*\bsize-(24|28|32)\b/.test(t)), "small product image");
+  assert.ok(
+    imgTags(html).some((t) => /class="[^"]*\bsize-(24|28|32)\b/.test(t)),
+    "small product image",
+  );
   assert.doesNotMatch(html, /aspect-\[16\/10\]/);
 });
 
 test("works: Mobile Git Core is listed first and links to its repo", () => {
   const html = read("works/index.html");
   assert.ok(html.includes("Mobile Git Core"));
-  assert.match(html, /<a[^>]*href="https:\/\/github\.com\/monokkai\/mobile-git-core"[^>]*target="_blank"/, "selected by default with a live link");
-  for (const s of ["libgit2", "UniFFI", "Swift"]) assert.ok(html.includes(s), s);
-  const listOrder = [...html.matchAll(/leading-snug whitespace-nowrap md:whitespace-normal">([^<]+)</g)].map((m) => m[1]);
+  assert.match(
+    html,
+    /<a[^>]*href="https:\/\/github\.com\/monokkai\/mobile-git-core"[^>]*target="_blank"/,
+    "selected by default with a live link",
+  );
+  for (const s of ["libgit2", "UniFFI", "Swift"])
+    assert.ok(html.includes(s), s);
+  const listOrder = [
+    ...html.matchAll(
+      /leading-snug whitespace-nowrap md:whitespace-normal">([^<]+)</g,
+    ),
+  ].map((m) => m[1]);
   assert.equal(listOrder[0], "Mobile Git Core");
 });
 
@@ -205,7 +338,9 @@ test("review: gear write-ups are not all muted; only blog posts soften the sign-
 });
 
 test("review: footer copyright keeps AA contrast (no extra opacity)", () => {
-  const footer = (read("index.html").match(/<footer[\s\S]*?<\/footer>/) || [""])[0];
+  const footer = (read("index.html").match(/<footer[\s\S]*?<\/footer>/) || [
+    "",
+  ])[0];
   assert.doesNotMatch(footer, /opacity-\d+/);
 });
 
@@ -216,18 +351,24 @@ test("review: empty skill squares are visible", () => {
 });
 
 test("review: service links have a visible underline", () => {
-  const js = readdirSync("dist/_astro").filter((f) => /^WorksExplorer.*\.js$/.test(f)).map((f) => read(`_astro/${f}`)).join("");
+  const js = readdirSync("dist/_astro")
+    .filter((f) => /^WorksExplorer.*\.js$/.test(f))
+    .map((f) => read(`_astro/${f}`))
+    .join("");
   assert.match(js, /decoration-fg\/50/);
   assert.doesNotMatch(js, /underline decoration-line/);
 });
 
 test("review: only the latin normal font files are preloaded", () => {
-  const preloads = read("index.html").match(/<link rel="preload"[^>]*as="font"/g) || [];
+  const preloads =
+    read("index.html").match(/<link rel="preload"[^>]*as="font"/g) || [];
   assert.ok(preloads.length <= 2, `font preloads: ${preloads.length}`);
 });
 
 test("review: share image is a resized jpg, not the 4.5MB original", () => {
-  const og = (read("index.html").match(/<meta property="og:image" content="([^"]+)"/) || [])[1] || "";
+  const og =
+    (read("index.html").match(/<meta property="og:image" content="([^"]+)"/) ||
+      [])[1] || "";
   assert.match(og, /\/_astro\/[^"]+\.jpe?g$/, og);
   const file = og.replace(/^https?:\/\/[^/]+\//, "dist/");
   assert.ok(existsSync(file) && readFileSync(file).length < 400_000, `${file}`);
@@ -242,11 +383,17 @@ test("blog list: one small even grid of all posts, no featured/older split", () 
   const cards = html.match(/<li>\s*<a[^>]*href="\/blog\/[^"]+"/g) || [];
   assert.equal(cards.length, 2, "every post is a grid card");
   assert.match(html, /\d+ min read/);
-  assert.ok(html.indexOf("Moving to Spain") < html.indexOf("My Story"), "newest first");
+  assert.ok(
+    html.indexOf("Moving to Spain") < html.indexOf("My Story"),
+    "newest first",
+  );
 });
 
 test("dev toolbar is turned off for this project", () => {
-  assert.match(readFileSync("astro.config.mjs", "utf8"), /devToolbar:\s*\{\s*enabled:\s*false\s*\}/);
+  assert.match(
+    readFileSync("astro.config.mjs", "utf8"),
+    /devToolbar:\s*\{\s*enabled:\s*false\s*\}/,
+  );
 });
 
 test("post page: framed hero, reading time, link to the next post", () => {
@@ -264,4 +411,25 @@ test("vercel.json pins the Astro build so a stale dashboard override can't run `
   assert.equal(cfg.installCommand, "npm install");
   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
   assert.equal(pkg.scripts.build, "astro build");
+});
+
+test("favicon: navy rounded square with pixel letters, as svg + ico + apple touch icon", () => {
+  const svg = readFileSync("public/favicon.svg", "utf8");
+  assert.match(svg, /fill="#1e3a5f"/i);
+  assert.match(svg, /rx="/);
+  const ico = readFileSync("public/favicon.ico");
+  assert.equal(ico.readUInt16LE(0), 0);
+  assert.equal(ico.readUInt16LE(2), 1, "ICO type");
+  assert.ok(ico.readUInt16LE(4) >= 2, "16px and 32px images");
+  assert.ok(existsSync("public/apple-touch-icon.png"));
+  const head = read("index.html");
+  assert.match(
+    head,
+    /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/,
+  );
+  assert.match(head, /<link rel="icon" href="\/favicon\.ico" sizes="32x32"/);
+  assert.match(
+    head,
+    /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/,
+  );
 });

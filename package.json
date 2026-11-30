@@ -1,6 +1,6 @@
 {
-  "name": "maajer.io",
-  "description": "Personal website of Maajer, a Software Engineer and bloger.",
+  "name": "maajer.app",
+  "description": "Personal website of It's Maaj, a Software Engineer and bloger.",
   "author": "monokkai",
   "license": "MIT",
   "repository": {
@@ -26,7 +26,8 @@
     "check": "astro check",
     "test": "astro build && node --test 'tests/*.test.mjs'",
     "astro": "astro",
-    "hero": "node scripts/dither-hero.mjs"
+    "hero": "node scripts/dither-hero.mjs",
+    "favicon": "node scripts/make-favicon.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
