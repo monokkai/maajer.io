@@ -4,6 +4,10 @@ import { NAV_LINKS } from '../consts';
 const raw = Astro.url.pathname;
 const path = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+
+// 8×8 pixel "invert" icon: outlined left half, filled right half.
+const ICON = ['..####..', '.#..###.', '#...####', '#...####', '#...####', '#...####', '.#..###.', '..####..'];
+const iconPath = ICON.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? `M${x} ${y}h1v1h-1z` : ''))).join('');
 ---
 
 <header class="pt-5 pb-2">
@@ -22,5 +26,21 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
 				</a>
 			))
 		}
+		<button
+			type="button"
+			data-theme-toggle
+			aria-label="Invert colors"
+			aria-pressed="false"
+			title="Invert colors"
+			class="-my-1 grid size-8 cursor-pointer place-items-center rounded-full text-fg/80 transition-transform hover:text-fg active:scale-90"
+		>
+			<svg width="14" height="14" viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+				<path d={iconPath}></path>
+			</svg>
+		</button>
 	</nav>
 </header>
+
+<script>
+	import '../scripts/theme-toggle';
+</script>

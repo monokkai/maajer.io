@@ -29,34 +29,38 @@ test("no Next.js leftovers", () => {
 
 // --- Task 1: tokens, fonts, theme, nav -------------------------------------
 
-test("light theme only: paper + deep navy ink, no purple, no dark theme or toggle", () => {
+test("themes: paper + navy ink by default, inverted craftz.dog charcoal + white text, remembered", () => {
   const css = allCss();
   const html = read("index.html");
-  for (const v of ["#fdfcf9", "#1e3a5f"])
-    assert.match(css, new RegExp(v, "i"), v);
-  assert.doesNotMatch(css, /#3b4bd8|#0b7a75|#202023|#a7b4ff/i);
-  assert.doesNotMatch(html, /localStorage|Toggle (light and dark )?theme/i);
+  for (const v of ["#fdfcf9", "#1e3a5f"]) assert.match(css, new RegExp(v, "i"), v);
+  assert.doesNotMatch(css, /#3b4bd8|#0b7a75|#a7b4ff/i);
+  assert.match(css, /\.theme-invert\s*\{[^}]*--color-bg:\s*#202023[^}]*--color-fg:\s*(#ffffffeb|rgba?\(255,\s*255,\s*255,\s*\.92\))/i, "craftz.dog charcoal tokens");
+  // the theme class must not collide with Tailwind's `invert` filter utility (it photo-inverts the page)
+  assert.doesNotMatch(css, /:root\.invert\b/);
+  const inline = (html.match(/<script(?![^>]*src=)[^>]*>[\s\S]*?<\/script>/g) || []).join("\n");
+  assert.match(inline, /localStorage/);
+  assert.match(inline, /classList\.add\(['"]theme-invert['"]\)/);
   assert.match(html + css, /VT323/);
   assert.doesNotMatch(html + css, /Pixelify/);
   assert.match(html + css, /DM Sans/);
 });
 
-test("navbar: centered lowercase links, no name, no JS", () => {
+test("navbar: centered lowercase links, blog link replaced by a small invert-theme icon", () => {
   const html = read("index.html");
   const header = (html.match(/<header[\s\S]*?<\/header>/) || [""])[0];
-  for (const [href, label] of [
-    ["/", "home"],
-    ["/works", "works"],
-    ["/gear", "gear"],
-    ["/blog", "blog"],
-  ])
-    assert.match(
-      header,
-      new RegExp(`<a[^>]*href="${href}"[^>]*>\\s*${label}\\s*<`),
-      href,
-    );
+  for (const [href, label] of [["/", "home"], ["/works", "works"], ["/gear", "gear"]])
+    assert.match(header, new RegExp(`<a[^>]*href="${href}"[^>]*>\\s*${label}\\s*<`), href);
+  assert.doesNotMatch(header, /href="\/blog"/);
+  assert.match(header, /<button[^>]*data-theme-toggle[^>]*aria-label="[^"]+"/);
   assert.match(header, /justify-center/);
   assert.doesNotMatch(header, /Egør Määjer|<astro-island/);
+});
+
+test("theme switch animates with a pixel wave and respects reduced motion", () => {
+  const js = readdirSync("dist/_astro").filter((f) => f.endsWith(".js")).map((f) => read(`_astro/${f}`)).join("\n") + read("index.html");
+  assert.ok(/prefers-reduced-motion/.test(js), "respects reduced motion");
+  assert.ok(/data-theme-toggle/.test(js), "wired to the toggle");
+  assert.ok(/getContext\(["'`]2d["'`]\)/.test(js), "canvas pixel wave");
 });
 
 test("reduced motion rule shipped", () => {
@@ -438,4 +442,11 @@ test("Monokky preview: phones on a dark background", async () => {
   };
   for (const [x, y] of [[5, 5], [info.width - 6, 5], [5, info.height - 6], [info.width - 6, info.height - 6]])
     assert.ok(lum(x, y) < 40, `corner (${x},${y}) is dark: ${lum(x, y).toFixed(0)}`);
+});
+
+test("works: project list items show a pointer cursor on hover", () => {
+  const html = read("works/index.html");
+  const items = html.match(/<button[^>]*aria-pressed[^>]*>/g) || [];
+  assert.ok(items.length >= 5, `project buttons: ${items.length}`);
+  for (const b of items) assert.match(b, /\bcursor-pointer\b/, b);
 });

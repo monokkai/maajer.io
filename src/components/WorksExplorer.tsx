@@ -128,7 +128,7 @@ function ListItem({ work, selected, onSelect }: { work: Work; selected: boolean;
 				onClick={onSelect}
 				aria-pressed={selected}
 				className={[
-					'flex w-full gap-2.5 border-b-2 py-3 pr-4 text-left transition-colors md:pr-2',
+					'flex w-full cursor-pointer gap-2.5 border-b-2 py-3 pr-4 text-left transition-colors md:pr-2',
 					selected ? 'border-fg' : 'border-transparent hover:border-line',
 				].join(' ')}
 			>

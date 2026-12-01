@@ -32,6 +32,13 @@ const ogImage = await getImage({ src: image, width: 1200, height: 630, fit: 'cov
 <Font cssVariable="--font-vt323" preload={[{ subset: 'latin', style: 'normal' }]} />
 <Font cssVariable="--font-dm-sans" preload={[{ subset: 'latin', style: 'normal' }]} />
 
+<!-- Inverted colours (navy background) if the visitor chose them. Runs before paint, so no flash. -->
+<script is:inline>
+	try {
+		if (localStorage.getItem('theme') === 'invert') document.documentElement.classList.add('theme-invert');
+	} catch (e) {}
+</script>
+
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

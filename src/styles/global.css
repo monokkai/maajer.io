@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 
-/* Paper + a single deep navy ink (layout after sarahli.ca). Light theme only. */
+/*
+  Paper + a single deep navy ink (layout after sarahli.ca).
+  `.theme-invert` on <html> flips it (not `.invert`: that is a Tailwind filter utility): craftz.dog charcoal, white text. Set before paint by BaseHead,
+  toggled by the navbar icon (src/scripts/theme-toggle.ts).
+*/
 
 @theme {
 	--font-sans: var(--font-dm-sans), system-ui, sans-serif;
@@ -38,6 +42,16 @@
 
 :root {
 	color-scheme: light;
+}
+
+:root.theme-invert {
+	color-scheme: dark;
+	--color-bg: #202023;
+	--color-fg: rgba(255, 255, 255, 0.92);
+	--color-muted: rgba(255, 255, 255, 0.64);
+	--color-accent: rgba(255, 255, 255, 0.92);
+	--color-surface: rgba(255, 255, 255, 0.08);
+	--color-line: rgba(255, 255, 255, 0.2);
 }
 
 @utility container-page {

@@ -7,7 +7,6 @@ export const NAV_LINKS: NavLink[] = [
 	{ label: 'home', href: '/' },
 	{ label: 'works', href: '/works' },
 	{ label: 'gear', href: '/gear' },
-	{ label: 'blog', href: '/blog' },
 ];
 
 export const SOCIAL_LINKS = {
