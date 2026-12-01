@@ -28,7 +28,7 @@ export const works: Work[] = [
 		name: 'Monokky',
 		kind: 'Mobile app',
 		description:
-			'Cross-platform app for creating agendas, tasks and events — this is the iOS version. Plan your day on a year wall with streaks, track habits, keep daily notes and a journal, run projects with milestones and a Kanban board, and see what your subscriptions cost per month. Offline-first: everything lives in a local database on the device, with JSON backups you own.',
+			'Cross-platform app for creating agendas, tasks and events - this is the iOS version. Plan your day on a year wall with streaks, track habits, keep daily notes and a journal, run projects with milestones and a Kanban board, and see what your subscriptions cost per month. Offline-first: everything lives in a local database on the device, with JSON backups you own.',
 		tags: ['Swift', 'SwiftUI', 'Kotlin', 'Android', 'iOS'],
 		image: agendaImg,
 		status: 'In progress',

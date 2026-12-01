@@ -133,7 +133,7 @@ test("home: centered hi + short title + small sketch + compact skills — nothin
   const html = read("index.html");
   const main = (html.match(/<main[\s\S]*<\/main>/) || [""])[0];
   assert.match(main, /<h1[^>]*>\s*¡?hi[^<]+<\/h1>/i); // greeting wording is the owner's
-  assert.match(main, /I(&#39;|')m a full-?stack mobile developer/i);
+  assert.match(main, /full-?stack mobile developer/i); // tagline wording is the owner's
   assert.match(main, />Skills</);
   for (const sk of [
     "TypeScript",
@@ -314,7 +314,7 @@ test("works: agenda app (Monokky) first with its collage, Mobile Git Core second
   assert.match(html, /available on request/i);
   assert.match(html, /<img[^>]*src="\/_astro\/agenda-app\.[^"]+"/, "collage shown in the frame");
   assert.ok(html.includes("github.com/monokkai/mobile-git-core"));
-  for (const s of ["SwiftUI", "SwiftData", "libgit2", "UniFFI"]) assert.ok(html.includes(s), s);
+  for (const s of ["SwiftUI", "Kotlin", "libgit2", "UniFFI"]) assert.ok(html.includes(s), s);
 });
 
 // --- final review fixes ------------------------------------------------------------
@@ -426,4 +426,16 @@ test("favicon: navy rounded square with pixel letters, as svg + ico + apple touc
     head,
     /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/,
   );
+});
+
+test("Monokky preview: phones on a dark background", async () => {
+  const { default: sharp } = await import("sharp");
+  const { data, info } = await sharp("src/assets/works/agenda-app.jpg").raw().toBuffer({ resolveWithObject: true });
+  assert.equal(info.width / info.height, 1.6, "16:10 to fit the Works frame");
+  const lum = (x, y) => {
+    const i = (y * info.width + x) * info.channels;
+    return 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+  };
+  for (const [x, y] of [[5, 5], [info.width - 6, 5], [5, info.height - 6], [info.width - 6, info.height - 6]])
+    assert.ok(lum(x, y) < 40, `corner (${x},${y}) is dark: ${lum(x, y).toFixed(0)}`);
 });
