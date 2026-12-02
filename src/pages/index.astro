@@ -1,5 +1,5 @@
 ---
-import HeroArt from "../components/HeroArt.astro";
+import ContributionGrid from "../components/ContributionGrid.astro";
 import { skills, type SkillLevel } from "../data/profile";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
@@ -20,7 +20,7 @@ const levels: Record<SkillLevel, number> = {
       kickboxing and foreign languages.
     </p>
     <div class="mt-10">
-      <HeroArt />
+      <ContributionGrid />
     </div>
   </section>
 

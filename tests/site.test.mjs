@@ -133,7 +133,7 @@ test("404 page links home", () => {
 
 // --- home (Sarah-style: hi + short title + skills, nothing more) -------------
 
-test("home: centered hi + short title + small sketch + compact skills — nothing more", () => {
+test("home: centered hi + short title + GitHub contribution graph + compact skills — nothing more", () => {
   const html = read("index.html");
   const main = (html.match(/<main[\s\S]*<\/main>/) || [""])[0];
   assert.match(main, /<h1[^>]*>\s*¡?hi[^<]+<\/h1>/i); // greeting wording is the owner's
@@ -164,13 +164,33 @@ test("home: centered hi + short title + small sketch + compact skills — nothin
     assert.ok(!main.includes(gone), `should be gone: ${gone}`);
 });
 
-test("hero art is a mask colored by the accent token", () => {
-  const html = read("index.html");
-  const hero = (html.match(/<[^>]*hero-dither\.svg[^>]*>/) || [""])[0];
-  assert.ok(hero, "hero element");
-  assert.match(hero, /mask-image/);
-  assert.match(hero, /bg-accent|var\(--color-accent\)/);
-  assert.ok(existsSync("dist/hero-dither.svg"));
+test("home shows the GitHub contribution graph instead of the pixel sketch", () => {
+  const main = (read("index.html").match(/<main[\s\S]*<\/main>/) || [""])[0];
+  assert.doesNotMatch(main, /hero-dither/);
+  const svg = (main.match(/<svg[^>]*aria-label="[^"]*contributions[^"]*"[\s\S]*?<\/svg>/) || [""])[0];
+  assert.ok(svg, "contribution graph svg");
+  const cells = svg.match(/<rect\b/g) || [];
+  assert.ok(cells.length >= 300, `day squares: ${cells.length}`);
+  assert.match(svg, /<title>\d+ contributions? on [A-Z][a-z]{2} \d{1,2}, \d{4}<\/title>|<title>No contributions on /);
+  assert.match(main, /[\d,]+<\/span>\s*contributions in the last year/);
+  assert.match(main, /href="https:\/\/github\.com\/monokkai"/);
+});
+
+test("contribution parser reads GitHub's calendar markup", async () => {
+  const { parseContributions } = await import("../src/lib/github-contributions.js");
+  const html = `
+    <td data-date="2025-12-07" id="contribution-day-component-0-1" data-level="3" class="ContributionCalendar-day"></td>
+    <td data-date="2025-11-30" id="contribution-day-component-0-0" data-level="2" class="ContributionCalendar-day"></td>
+    <td data-date="2025-12-14" id="contribution-day-component-0-2" data-level="0" class="ContributionCalendar-day"></td>
+    <tool-tip for="contribution-day-component-0-0" popover="manual">9 contributions on November 30th.</tool-tip>
+    <tool-tip for="contribution-day-component-0-1" popover="manual">1,020 contributions on December 7th.</tool-tip>
+    <tool-tip for="contribution-day-component-0-2" popover="manual">No contributions on December 14th.</tool-tip>`;
+  const { days, total } = parseContributions(html);
+  assert.deepEqual(days.map((d) => d.date), ["2025-11-30", "2025-12-07", "2025-12-14"], "sorted by date");
+  assert.deepEqual(days.map((d) => d.count), [9, 1020, 0]);
+  assert.deepEqual(days.map((d) => d.level), [2, 3, 0]);
+  assert.equal(total, 1029);
+  assert.deepEqual(parseContributions("<html>nothing here</html>"), { days: [], total: 0 });
 });
 
 // --- Works (sarahli.ca layout, craftz.dog badges) ------------------------------
