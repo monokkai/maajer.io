@@ -1,10 +1,8 @@
 ---
-// Past year of GitHub contributions as pixel squares, shaded by count in the ink colour.
-// Fetched at build time; renders nothing if GitHub can't be reached.
-import { fetchContributions } from '../lib/github-contributions.js';
-import { SOCIAL_LINKS } from '../consts';
+import { fetchContributions } from "../lib/github-contributions.js";
+import { SOCIAL_LINKS } from "../consts";
 
-const USER = 'monokkai';
+const USER = "monokkai";
 const data = await fetchContributions(USER);
 
 const CELL = 10;
@@ -15,67 +13,88 @@ const OPACITY = [0.1, 0.32, 0.55, 0.78, 1];
 
 const parse = (date: string) => new Date(`${date}T00:00:00Z`);
 const fmt = (date: string) =>
-	parse(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  parse(date).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 const offset = data ? parse(data.days[0]!.date).getUTCDay() : 0;
 const cells = (data?.days ?? []).map((day, i) => {
-	const col = Math.floor((i + offset) / 7);
-	const row = (i + offset) % 7;
-	const label = day.count === 0 ? `No contributions on ${fmt(day.date)}` : `${day.count} contribution${day.count === 1 ? '' : 's'} on ${fmt(day.date)}`;
-	return { ...day, col, row, label };
+  const col = Math.floor((i + offset) / 7);
+  const row = (i + offset) % 7;
+  const label =
+    day.count === 0
+      ? `No contributions on ${fmt(day.date)}`
+      : `${day.count} contribution${day.count === 1 ? "" : "s"} on ${fmt(day.date)}`;
+  return { ...day, col, row, label };
 });
 const cols = cells.length ? cells[cells.length - 1]!.col + 1 : 0;
 const months = cells
-	.filter((c) => c.row === 0 || c === cells[0])
-	.reduce<{ col: number; name: string }[]>((acc, c) => {
-		const name = parse(c.date).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
-		if (acc.at(-1)?.name !== name) acc.push({ col: c.col, name });
-		return acc;
-	}, [])
-	.filter((m, i, all) => i === all.length - 1 || all[i + 1]!.col - m.col >= 3);
+  .filter((c) => c.row === 0 || c === cells[0])
+  .reduce<{ col: number; name: string }[]>((acc, c) => {
+    const name = parse(c.date).toLocaleDateString("en-US", {
+      month: "short",
+      timeZone: "UTC",
+    });
+    if (acc.at(-1)?.name !== name) acc.push({ col: c.col, name });
+    return acc;
+  }, [])
+  .filter((m, i, all) => i === all.length - 1 || all[i + 1]!.col - m.col >= 3);
 const width = cols * STEP - GAP;
 const height = LABEL_H + 7 * STEP - GAP;
-const total = data?.total.toLocaleString('en-US') ?? '0';
+const total = data?.total.toLocaleString("en-US") ?? "0";
 ---
 
-{
-	data && (
-		<figure class="mx-auto max-w-[42rem]">
-			<svg
-				viewBox={`0 0 ${width} ${height}`}
-				role="img"
-				aria-label={`${total} contributions on GitHub in the last year`}
-				class="h-auto w-full text-fg"
-				shape-rendering="crispEdges"
-			>
-				<g class="hidden sm:inline" fill="currentColor" fill-opacity="0.7" font-family="var(--font-display)" font-size="13">
-					{months.map((m) => (
-						<text x={m.col * STEP} y="11">
-							{m.name}
-						</text>
-					))}
-				</g>
-				{cells.map((c) => (
-					<rect
-						x={c.col * STEP}
-						y={LABEL_H + c.row * STEP}
-						width={CELL}
-						height={CELL}
-						fill="currentColor"
-						fill-opacity={OPACITY[c.level]}
-						class="contrib-cell"
-						style={`animation-delay:${c.col * 14}ms`}
-					>
-						<title>{c.label}</title>
-					</rect>
-				))}
-			</svg>
-			<figcaption class="mt-3 text-sm">
-				<span class="font-display text-xl leading-none">{total}</span> contributions in the last year on{' '}
-				<a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">
-					GitHub ↗
-				</a>
-			</figcaption>
-		</figure>
-	)
-}
+{data && (
+  <figure class="mx-auto max-w-[42rem]">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      role="img"
+      aria-label={`${total} contributions on GitHub in the last year`}
+      class="h-auto w-full text-fg"
+      shape-rendering="crispEdges"
+    >
+      <g
+        class="hidden sm:inline"
+        fill="currentColor"
+        fill-opacity="0.7"
+        font-family="var(--font-display)"
+        font-size="13"
+      >
+        {months.map((m) => (
+          <text x={m.col * STEP} y="11">
+            {m.name}
+          </text>
+        ))}
+      </g>
+      {cells.map((c) => (
+        <rect
+          x={c.col * STEP}
+          y={LABEL_H + c.row * STEP}
+          width={CELL}
+          height={CELL}
+          fill="currentColor"
+          fill-opacity={OPACITY[c.level]}
+          class="contrib-cell"
+          style={`animation-delay:${c.col * 14}ms`}
+        >
+          <title>{c.label}</title>
+        </rect>
+      ))}
+    </svg>
+    <figcaption class="mt-3 text-sm">
+      <span class="font-display text-xl leading-none">{total}</span>{" "}
+      contributions in the last year on{" "}
+      <a
+        href={SOCIAL_LINKS.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline underline-offset-4"
+      >
+        GitHub ↗
+      </a>
+    </figcaption>
+  </figure>
+)}
