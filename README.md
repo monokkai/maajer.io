@@ -4,14 +4,14 @@ Personal site of Egør Määjer: about, works, gear and blog. Built with [Astro]
 
 ## Commands
 
-| Command           | What it does                                     |
-| ----------------- | ------------------------------------------------ |
-| `npm install`     | Install dependencies                             |
-| `npm run dev`     | Start the dev server at `http://localhost:4321`  |
-| `npm run build`   | Build the static site into `dist/`               |
-| `npm run preview` | Serve the built site locally                     |
-| `npm run check`   | Type-check `.astro` and `.ts` files              |
-| `npm test`        | Build, then run the checks in `tests/`           |
+| Command           | What it does                                    |
+| ----------------- | ----------------------------------------------- |
+| `npm install`     | Install dependencies                            |
+| `npm run dev`     | Start the dev server at `http://localhost:4321` |
+| `npm run build`   | Build the static site into `dist/`              |
+| `npm run preview` | Serve the built site locally                    |
+| `npm run check`   | Type-check `.astro` and `.ts` files             |
+| `npm test`        | Build, then run the checks in `tests/`          |
 
 ## Adding content
 
