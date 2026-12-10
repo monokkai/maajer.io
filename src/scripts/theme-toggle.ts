@@ -1,7 +1,3 @@
-// Navbar invert toggle with a pixel-wave transition: square "pixels" ripple out from the icon
-// in a dithered order (bright leading edge in the new text colour), cover the page in the new
-// background, the theme flips underneath, then the same wave dissolves to reveal it.
-
 type Theme = "light" | "invert";
 
 const KEY = "theme";
@@ -39,7 +35,6 @@ function apply(theme: Theme) {
   try {
     localStorage.setItem(KEY, theme);
   } catch {
-    /* private mode: still switches for this page view */
   }
   syncButtons();
 }
@@ -109,7 +104,6 @@ function pixelWave(
     canvas.remove();
     running = false;
   };
-  // Safety net: if frames stop (background tab, power saving), still switch the theme.
   const fallback = window.setTimeout(
     finish,
     2 * (SPREAD + JITTER + EDGE) + 500
