@@ -1,5 +1,7 @@
 ---
 import ContributionGrid from "../components/ContributionGrid.astro";
+import Diorama from "../components/Diorama";
+import { DIORAMA_LINKS, DIORAMA_MODEL_URL, DIORAMA_STILL_URL } from "../data/diorama";
 import { skills, type SkillLevel } from "../data/profile";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
@@ -11,7 +13,7 @@ const levels: Record<SkillLevel, number> = {
 ---
 
 <BaseLayout>
-  <section class="pt-12 text-center sm:pt-20">
+  <section id="about" class="scroll-mt-8 pt-6 text-center sm:pt-8">
     <h1 class="font-display text-[2.6rem] leading-none sm:text-[3.25rem]">
       ¡Hi folks! It's Maaj.
     </h1>

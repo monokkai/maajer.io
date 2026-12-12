@@ -529,3 +529,26 @@ test("works: project list items show a pointer cursor on hover", () => {
   assert.ok(items.length >= 5, `project buttons: ${items.length}`);
   for (const b of items) assert.match(b, /\bcursor-pointer\b/, b);
 });
+
+// --- version 3: home diorama ------------------------------------------------
+
+test("home: 3D diorama island on top, with plain links to every object and a still fallback", () => {
+  const html = read("index.html");
+  const main = (html.match(/<main[\s\S]*<\/main>/) || [""])[0];
+  assert.match(main, /<astro-island[^>]*component-url="[^"]*Diorama[^"]*"/);
+  assert.ok(main.indexOf("data-diorama") < main.indexOf("<h1"), "diorama comes before the greeting");
+  assert.match(main, /id="about"/, "clicking me scrolls to the greeting");
+  for (const href of ['href="/works"', 'href="/blog"', 'href="/gear"', 'href="https://github.com/monokkai"'])
+    assert.ok(main.includes(href), href);
+  assert.ok(existsSync("dist/images/diorama-still.jpg"));
+});
+
+test("diorama model: small glb that names every clickable object and has the sit pose", () => {
+  const glb = readFileSync("dist/models/diorama.glb");
+  assert.equal(glb.subarray(0, 4).toString(), "glTF");
+  assert.ok(glb.length < 1_000_000, `model stays under 1 MB (${glb.length})`);
+  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
+  const names = new Set(json.nodes.map(n => n.name));
+  for (const n of ["me", "laptop", "phone", "books", "lamp", "board"]) assert.ok(names.has(n), n);
+  assert.ok(json.animations.some(a => a.name === "sit"), "sit animation");
+});

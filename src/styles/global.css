@@ -83,6 +83,8 @@
     @apply bg-bg font-sans text-fg antialiased;
     line-height: 1.7;
     overflow-wrap: anywhere;
+    /* the home diorama is wider than the page column; 100vw counts the scrollbar */
+    overflow-x: clip;
   }
   h1,
   h2,

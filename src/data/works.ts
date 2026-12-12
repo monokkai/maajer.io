@@ -25,6 +25,22 @@ export const repoLabel = (w: { href?: string }) =>
 
 export const works: Work[] = [
   {
+    slug: "HandFit",
+    name: "HandFit",
+    kind: "Web app",
+    description:
+      "Full-stack fitness platform with auth, workout tracking, and nutrition endpoints. Built as microservices: an API gateway in front of nine services, with a Next.js frontend.",
+    tags: ["Next.js", "TypeScript", "C#", "Go", "NGINX", "Docker"],
+    services: [
+      {
+        name: "HandFit",
+        href: "https://github.com/monokkai/HandFit",
+      },
+    ],
+    href: "https://github.com/monokkai/HandFit",
+    image: fitnessImg,
+  },
+  {
     slug: "agenda-app",
     name: "Monokky",
     kind: "Mobile app",
@@ -74,54 +90,6 @@ export const works: Work[] = [
     tags: ["NestJS", "Docker", "NGINX"],
     href: "https://github.com/monokkai/Nest.js-Microservices-Arcitecture",
     image: microsImg,
-  },
-  {
-    slug: "fitness-site",
-    name: "Fitness Site",
-    kind: "Web app",
-    description:
-      "Full-stack fitness platform with auth, workout tracking, and nutrition endpoints. Built as microservices: an API gateway in front of nine services, with a Next.js frontend.",
-    tags: ["Next.js", "TypeScript", "C#", "Go", "NGINX", "Docker"],
-    services: [
-      {
-        name: "API gateway",
-        href: "https://github.com/monokkai/Fitness-Site-Api-Gateway-Service",
-      },
-      {
-        name: "auth",
-        href: "https://github.com/monokkai/Fitness-Site-Auth-Service",
-      },
-      {
-        name: "users",
-        href: "https://github.com/monokkai/Fitness-Site-Users-Service",
-      },
-      {
-        name: "training",
-        href: "https://github.com/monokkai/Fitness-Site-Training-Service",
-      },
-      {
-        name: "rewards",
-        href: "https://github.com/monokkai/Fitness-Site-Rewards-Service",
-      },
-      {
-        name: "notification",
-        href: "https://github.com/monokkai/Fitness-Site-Notification-Service",
-      },
-      {
-        name: "cookie",
-        href: "https://github.com/monokkai/Fitness-Site-Cookie-Service",
-      },
-      {
-        name: "guards",
-        href: "https://github.com/monokkai/Fitness-Site-Guards-Service",
-      },
-      {
-        name: "NGINX",
-        href: "https://github.com/monokkai/Fitness-Site-Nginx-Service",
-      },
-    ],
-    href: "https://github.com/monokkai/fitness-site-front",
-    image: fitnessImg,
   },
 ];
 
