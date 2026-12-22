@@ -14,6 +14,7 @@
   --color-muted: #6b7280;
   --color-link: #2563eb;
   --color-line: #e5e7eb;
+  --color-marker: #ddd3fb;
 
   /* The page is scaled to 0.9 (see html below); small text is a touch larger than that so it stays readable. */
   --text-sm: 0.9375rem;
@@ -31,6 +32,7 @@
   --color-muted: rgba(255, 255, 255, 0.64);
   --color-link: #8ab4ff;
   --color-line: rgba(255, 255, 255, 0.16);
+  --color-marker: rgba(167, 139, 250, 0.4);
 }
 
 /* 36rem of text plus the side padding */
@@ -136,23 +138,16 @@
     }
   }
 
-  /* A highlighter stroke over the lower half of the words. It is drawn once on load,
-     fills the whole height on hover, and opens the .pop card next to it. */
+  /* A straight highlighter stroke over the lower half of the words. It is drawn once on load
+     and fills the whole height on hover, when the .pop icons rise above it. */
   .marker {
-    --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath fill='%23ddd3fb' d='M2 1.2C22 .3 48 1.1 72 .6 84 .4 92 .5 98 .7 99.6.8 100 3 100 5S99.6 9.1 98 9.2C76 9.7 50 9.2 26 9.6 14 9.7 7 9.6 2 9.5.5 9.4 0 7.4 0 5.3S.4 1.3 2 1.2Z'/%3E%3C/svg%3E");
-    margin-inline: -0.15em;
-    padding-inline: 0.15em;
-    background: var(--stroke) no-repeat 0 100% / 100% 50%;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
+    background: linear-gradient(var(--color-marker), var(--color-marker)) no-repeat 0 100% / 100% 50%;
     cursor: pointer;
     transition: background-size 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     animation: marker-draw 0.7s 0.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
   }
-  .theme-invert .marker {
-    --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath fill='%23a78bfa' fill-opacity='.4' d='M2 1.2C22 .3 48 1.1 72 .6 84 .4 92 .5 98 .7 99.6.8 100 3 100 5S99.6 9.1 98 9.2C76 9.7 50 9.2 26 9.6 14 9.7 7 9.6 2 9.5.5 9.4 0 7.4 0 5.3S.4 1.3 2 1.2Z'/%3E%3C/svg%3E");
-  }
-  .marker:is(:hover, :focus) {
+  .marker:is(:hover, :focus),
+  .marker:has(+ .pop:hover) {
     background-size: 100% 100%;
   }
   @keyframes marker-draw {
@@ -161,59 +156,45 @@
     }
   }
 
+  /* Small icons in the empty line above the marker: overlapping on phones, side by side on wide screens. */
   .pop {
     position: absolute;
-    bottom: calc(100% + 0.5rem);
+    top: 0;
     left: 0;
     z-index: 10;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.75rem 0.25rem;
-    width: 100%;
-    padding: 1rem 0.75rem 0.75rem;
-    border: 1px solid var(--color-line);
-    border-radius: 1.25rem;
-    background: var(--color-bg);
-    font-variation-settings: normal;
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.25);
+    display: flex;
+    /* also bridges the gap, so the icons stay while the pointer moves onto them */
+    padding-bottom: 0.25rem;
+    translate: 0 -100%;
     visibility: hidden;
-    opacity: 0;
-    translate: 0 0.5rem;
-    transition:
-      opacity 0.15s,
-      translate 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-      visibility 0.2s;
+    transition: visibility 0.2s;
   }
-  /* keeps the card open while the pointer crosses the gap */
-  .pop::after {
-    content: "";
-    position: absolute;
-    inset: 100% 0 auto;
-    height: 0.5rem;
+  .pop > * + * {
+    margin-left: -0.5rem;
+  }
+  .pop .stack-tile {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+    opacity: 0;
+    transform: translateY(1rem) scale(0.5);
+    transition:
+      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.15s;
   }
   .marker:is(:hover, :focus) + .pop,
   .pop:hover {
     visibility: visible;
+  }
+  .marker:is(:hover, :focus) + .pop .stack-tile,
+  .pop:hover .stack-tile {
     opacity: 1;
-    translate: 0 0;
-  }
-  /* the icons land one after another, each with its own tilt */
-  .pop-tile {
-    scale: 0.4;
-    rotate: 0deg;
-    transition:
-      scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-      rotate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  .marker:is(:hover, :focus) + .pop .pop-tile,
-  .pop:hover .pop-tile {
-    scale: 1;
-    rotate: var(--tilt);
-    transition-delay: calc(var(--i) * 35ms);
+    transform: rotate(var(--tilt));
+    transition-delay: calc(var(--i) * 25ms);
   }
   @media (min-width: 40rem) {
-    .pop {
-      grid-template-columns: repeat(7, 1fr);
+    .pop > * + * {
+      margin-left: 0.75rem;
     }
   }
 

@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Arrow from '../../components/Arrow.astro';
 import BlogPage from '../../layouts/BlogPage.astro';
 
 export async function getStaticPaths() {
@@ -12,7 +13,7 @@ type Props = CollectionEntry<'gear'>;
 
 const entry = Astro.props;
 const { Content } = await render(entry);
-const { title, description, thumbnail, href, status } = entry.data;
+const { title, description, thumbnail, href, official, facts, status } = entry.data;
 ---
 
 <BlogPage
@@ -29,7 +30,18 @@ const { title, description, thumbnail, href, status } = entry.data;
 	<div class="prose mt-8">
 		<Content />
 	</div>
-	<p class="mt-6">
-		<a href={href} target="_blank" rel="noopener noreferrer" class="font-medium text-link hover:underline">Buy</a>
+	<dl class="mt-8 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2">
+		{
+			Object.entries(facts).map(([label, value]) => (
+				<>
+					<dt class="text-muted">{label}</dt>
+					<dd>{value}</dd>
+				</>
+			))
+		}
+	</dl>
+	<p class="mt-8 flex flex-wrap gap-x-8 gap-y-2 font-medium text-link">
+		<a href={official} target="_blank" rel="noopener noreferrer" class="group">Official site<Arrow /></a>
+		<a href={href} target="_blank" rel="noopener noreferrer" class="group">Buy<Arrow /></a>
 	</p>
 </BlogPage>

@@ -23,6 +23,8 @@ const gear = defineCollection({
       description: z.string(),
       thumbnail: image(),
       href: z.url(),
+      official: z.url(),
+      facts: z.record(z.string(), z.string()),
       status: z.enum(["using", "wishlist"]),
       order: z.number(),
     }),

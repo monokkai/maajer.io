@@ -24,7 +24,7 @@ export const youtube: Social = {
 export const socials: Social[] = [
   { label: "GitHub @monokkai", href: SOCIAL_LINKS.github, tile: tiles.github },
   {
-    label: "Instagram @dimaajer0",
+    label: "Instagram @diomaajer.es",
     href: SOCIAL_LINKS.instagram,
     tile: tiles.instagram,
   },

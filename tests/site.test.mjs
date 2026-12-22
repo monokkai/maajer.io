@@ -143,7 +143,7 @@ test("home: greeting, description, icon links and arrow rows, nothing more", () 
   const main = mainOf("index.html");
   assert.match(main, /<h1[^>]*>\s*¡?hi[^<]+<\/h1>/i); // greeting wording is the owner's
   assert.match(main, /full-?stack mobile developer/i); // tagline wording is the owner's
-  for (const host of ["github.com/monokkai", "instagram.com/", "linkedin.com/in/", "youtube.com/@"])
+  for (const host of ["github.com/monokkai", "instagram.com/diomaajer.es", "linkedin.com/in/egor-maier-688614374/", "youtube.com/@"])
     assert.ok(main.includes(host), host);
   for (const href of ["/works", "/gear", "/blog"])
     assert.match(main, new RegExp(`<a href="${href}" class="group block">[\\s\\S]*?<svg`), `${href} arrow row`);
@@ -161,23 +161,33 @@ test("home: every project icon is labelled and jumps to that project", () => {
   }
 });
 
-test("home: the marker on the job title opens a card with the whole stack, for mouse, keyboard and touch", () => {
+test("home: the marker on the job title lifts the stack icons, for mouse, keyboard and touch", () => {
   const main = mainOf("index.html");
-  assert.match(main, /<span class="marker" tabindex="0" aria-describedby="stack-card">\s*Full-Stack Mobile Developer/);
-  const card = main.slice(main.indexOf('id="stack-card"'), main.indexOf("default guy"));
+  assert.match(main, /<span class="marker" tabindex="0" aria-describedby="stack-icons">\s*Full-Stack Mobile Developer/);
+  const icons = main.slice(main.indexOf('id="stack-icons"'), main.indexOf("default guy"));
   for (const sk of ["TypeScript", "Python", "Swift", "Go", "AWS", "Kotlin", "Rust"])
-    assert.ok(card.includes(sk), sk);
-  assert.match(allCss(), /\.marker:(is|where)?\(?:?hover/);
-  assert.match(allCss(), /\.marker\s*\{[^}]*cursor:\s*pointer/);
-  for (const colour of ["#3776ab", "#ffd43b", "#252f3e", "#f90", "#7f52ff"])
-    assert.ok(card.includes(colour), `original logo colour ${colour}`);
+    assert.match(icons, new RegExp(`class="stack-tip">${sk}`), sk);
+  for (const colour of ["#3178c6", "#3776ab", "#f05138", "#00add8", "#252f3e", "#7f52ff", "#000000"])
+    assert.ok(icons.includes(colour), `original logo colour ${colour}`);
+  const css = allCss();
+  assert.match(css, /\.marker:(is|where)?\(?:?hover/);
+  assert.match(css, /\.marker\s*\{[^}]*linear-gradient[^}]*cursor:\s*pointer/, "straight stroke, pointer cursor");
+});
+
+test("projects: each one has its own drawn icon, the same on home and on the projects page", () => {
+  const drawing = html => (html.match(/<path d="([^"]+)" fill="none" stroke="currentColor" stroke-width="2"/) || [])[1];
+  const works = mainOf("works/index.html").match(/<article[\s\S]*?<\/article>/g).map(drawing);
+  assert.ok(works.every(Boolean), "every project has a drawing");
+  assert.equal(new Set(works).size, works.length, "all different");
+  const home = mainOf("index.html");
+  for (const d of works.slice(0, 5)) assert.ok(home.includes(d));
 });
 
 test("footer: social links on every page, no 'say hi' line", () => {
   for (const page of ["index.html", "works/index.html", "gear/index.html", "blog/spain/index.html", "404.html"]) {
     const html = read(page);
     const footer = (html.match(/<footer[\s\S]*?<\/footer>/) || [""])[0];
-    for (const host of ["github.com/monokkai", "youtube.com/@", "instagram.com/", "linkedin.com/in/"])
+    for (const host of ["github.com/monokkai", "youtube.com/@", "instagram.com/diomaajer.es", "linkedin.com/in/egor-maier-688614374/"])
       assert.ok(footer.includes(host), `${page}: ${host}`);
     assert.doesNotMatch(html, /Want to say hi/);
   }
@@ -304,6 +314,26 @@ test("post body is styled prose", () => {
   assert.match(allCss(), /\.prose/);
 });
 
+test("each gear page has a write-up, key facts, the maker's own site and my Buy link", () => {
+  const pages = {
+    "k-and-f-concept-67": ["www.kfconcept.com", "https://www.amazon.com/Horizontal-Aluminum-T255A4-BH-28L-TM2515T1/dp/B07GKNYFSP"],
+    "dji-mic": ["www.dji.com", "https://store.dji.com/si/product/dji-mic?vid=109401"],
+    "iphone-17-pro-max": ["support.apple.com", "https://www.apple.com/es/iphone-17-pro/"],
+    "macbook-pro-16-m1-pro": ["support.apple.com", "https://www.amazon.es/macbook-pro-16-m1/s?k=macbook+pro+16+m1"],
+    "sony-zv-e10-ii": ["electronics.sony.com", "https://a.co/d/0do4MCgG"],
+    "sigma-18-50mm-f2-8": ["www.sigma-global.com", "https://a.co/d/0iugzOcg"],
+  };
+  assert.deepEqual(Object.keys(pages).sort(), [...gear].sort());
+  for (const [g, [maker, buy]] of Object.entries(pages)) {
+    const main = mainOf(`gear/${g}/index.html`);
+    const link = label => (main.match(new RegExp(`<a href="([^"]+)" target="_blank" rel="noopener noreferrer"[^>]*>\\s*${label}`)) || [])[1];
+    assert.equal(new URL(link("Official site")).host, maker, g);
+    assert.equal(link("Buy").replaceAll("&#38;", "&").replaceAll("&amp;", "&"), buy, `${g}: Buy link unchanged`);
+    assert.equal((main.match(/<dt/g) || []).length, 4, `${g}: four facts`);
+    assert.ok((main.match(/<p>/g) || []).length >= 2, `${g}: own sentence plus description`);
+  }
+});
+
 test("gear: minimal rows: small picture, name, description, Buy", () => {
   const html = read("gear/index.html");
   const icons = imgTags(html).filter(t => /class="[^"]*\bsize-full\b/.test(t));
@@ -408,25 +438,22 @@ test("vercel.json pins the Astro build so a stale dashboard override can't run `
   assert.equal(pkg.scripts.build, "astro build");
 });
 
-test("favicon: navy rounded square with pixel letters, as svg + ico + apple touch icon", () => {
-  const svg = readFileSync("public/favicon.svg", "utf8");
-  assert.match(svg, /fill="#1e3a5f"/i);
-  assert.match(svg, /rx="/);
+test("favicon: my avatar as a full square (no rounded or see-through corners), as png + ico + apple touch icon", async () => {
+  const { default: sharp } = await import("sharp");
+  for (const [file, size] of [["favicon.png", 96], ["apple-touch-icon.png", 180]]) {
+    const { width, height } = await sharp(`public/${file}`).metadata();
+    assert.deepEqual([width, height], [size, size], file);
+    assert.ok((await sharp(`public/${file}`).stats()).isOpaque, `${file}: corners filled`);
+  }
   const ico = readFileSync("public/favicon.ico");
-  assert.equal(ico.readUInt16LE(0), 0);
   assert.equal(ico.readUInt16LE(2), 1, "ICO type");
   assert.ok(ico.readUInt16LE(4) >= 2, "16px and 32px images");
-  assert.ok(existsSync("public/apple-touch-icon.png"));
+  assert.ok(!existsSync("public/favicon.svg"), "old letter logo is gone");
   const head = read("index.html");
-  assert.match(
-    head,
-    /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/
-  );
+  assert.match(head, /<link rel="icon" href="\/favicon\.png" type="image\/png" sizes="96x96"/);
   assert.match(head, /<link rel="icon" href="\/favicon\.ico" sizes="32x32"/);
-  assert.match(
-    head,
-    /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/
-  );
+  assert.match(head, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
+  assert.doesNotMatch(head, /favicon\.svg/);
 });
 
 test("Monokky preview: phones on a dark background", async () => {
