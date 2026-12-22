@@ -1,30 +1,28 @@
 ---
-// Compact gear row, like the original site: small icon, name, one-line description, Buy.
-import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
+// Gear row: small picture, name, one-line description, shop link on the right.
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import ListRow from "./ListRow.astro";
 
 interface Props {
-	entry: CollectionEntry<'gear'>;
+  entry: CollectionEntry<"gear">;
 }
 
 const { entry } = Astro.props;
 const { title, description, thumbnail, href } = entry.data;
 ---
 
-<div class="flex items-center gap-3 py-3">
-	<a href={`/gear/${entry.id}`} class="group flex min-w-0 flex-1 items-center gap-3">
-		<span class="grid size-12 shrink-0 place-items-center rounded-lg border border-line bg-surface p-1.5">
-			<Image src={thumbnail} alt="" width={96} height={96} class="size-full object-contain" />
-		</span>
-		<span class="min-w-0">
-			<span class="block leading-snug font-medium underline-offset-4 group-hover:underline">{title}</span>
-			<span class="block text-sm leading-snug text-muted">{description}</span>
-		</span>
-	</a>
-	<a
-		href={href}
-		target="_blank"
-		rel="noopener noreferrer"
-		class="shrink-0 rounded-md border border-line px-2.5 py-1 text-xs transition-colors hover:border-fg">Buy</a
-	>
-</div>
+<ListRow title={title} href={`/gear/${entry.id}`}>
+  <span slot="picture" class="grid size-12 shrink-0 place-items-center rounded-xl border border-line bg-white p-1">
+    <Image src={thumbnail} alt="" width={120} height={120} class="size-full object-contain" />
+  </span>
+  <a
+    slot="note"
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={`Buy ${title}`}
+    class="font-medium text-fg hover:underline">Buy</a
+  >
+  <p class="text-muted">{description}</p>
+</ListRow>

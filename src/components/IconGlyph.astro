@@ -1,0 +1,23 @@
+---
+// The picture inside an icon tile: a 24×24 logo, or a letter for projects without a logo.
+import type { Tile } from "../data/tiles";
+
+interface Props {
+  tile: Tile;
+}
+
+const { tile } = Astro.props;
+---
+
+{
+  tile.letter ? (
+    <span aria-hidden="true" class="text-[1.375rem] leading-none font-semibold">
+      {tile.letter}
+    </span>
+  ) : (
+    <svg class="size-[1.375rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      {tile.path && <path d={tile.path} />}
+      {tile.svg && <Fragment set:html={tile.svg} />}
+    </svg>
+  )
+}

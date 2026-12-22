@@ -1,0 +1,22 @@
+---
+// "Title →" with a grey line under it. The arrow slides on hover.
+import Arrow from "./Arrow.astro";
+
+interface Props {
+  href: string;
+  title: string;
+  description?: string;
+  note?: string;
+}
+
+const { href, title, description, note } = Astro.props;
+---
+
+<a href={href} class="group block">
+  <span class="block text-xl font-medium">
+    {title}
+    <Arrow />
+  </span>
+  {description && <span class="mt-1 block text-muted">{description}</span>}
+  {note && <span class="mt-1 block text-sm text-muted">{note}</span>}
+</a>

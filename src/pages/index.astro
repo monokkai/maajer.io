@@ -1,50 +1,56 @@
 ---
-import ContributionGrid from "../components/ContributionGrid.astro";
-import Diorama from "../components/Diorama";
-import { DIORAMA_LINKS, DIORAMA_MODEL_URL, DIORAMA_STILL_URL } from "../data/diorama";
-import { skills, type SkillLevel } from "../data/profile";
+import { Image } from "astro:assets";
+import avatar from "../assets/avatar.jpg";
+import ArrowLink from "../components/ArrowLink.astro";
+import IconStack from "../components/IconStack.astro";
+import Newsletter from "../components/Newsletter.astro";
+import StackMarker from "../components/StackMarker.astro";
+import { socials, youtube } from "../data/profile";
+import { visibleWorks } from "../data/works";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-const levels: Record<SkillLevel, number> = {
-  Experienced: 3,
-  Intermediate: 2,
-  Basic: 1,
-};
+const projects = visibleWorks.map((w) => ({
+  label: `${w.name} - ${w.kind}`,
+  href: `/works#${w.slug}`,
+  tile: w.tile,
+}));
+const line = "flex flex-col items-start gap-x-3 gap-y-2 sm:flex-row sm:items-center";
 ---
 
 <BaseLayout>
-  <section id="about" class="scroll-mt-8 pt-6 text-center sm:pt-8">
-    <h1 class="font-display text-[2.6rem] leading-none sm:text-[3.25rem]">
-      ¡Hi folks! It's Maaj.
-    </h1>
-    <p class="mt-3">
-      A passionate Full-Stack Mobile Developer and default guy who loves
+  <div class="lead">
+    <div class={line}>
+      <h1>¡Hi folks! It's Maaj.</h1>
+      <Image src={avatar} alt="Maaj" width={80} height={80} loading="eager" class="size-10 rounded-full" />
+    </div>
+
+    <p class="relative mt-10">
+      A passionate <StackMarker>Full-Stack Mobile Developer</StackMarker> and default guy who loves
       kickboxing and foreign languages.
     </p>
-    <div class="mt-10">
-      <ContributionGrid />
-    </div>
-  </section>
 
-  <section class="mt-12 text-center">
-    <h2 class="font-display text-2xl leading-none">Skills</h2>
-    <ul class="mx-auto mt-3 grid max-w-md gap-x-8 text-left text-sm sm:grid-cols-2">
-      {skills.map((skill) => (
-        <li class="flex items-center justify-between gap-3 border-b border-dashed border-line py-1.5">
-          <span>{skill.name}</span>
-          <span class="flex gap-[3px]" title={skill.level}>
-            {[1, 2, 3].map((n) => (
-              <span
-                class:list={[
-                  "size-1.5",
-                  n <= levels[skill.level] ? "bg-accent" : "bg-fg/30",
-                ]}
-              />
-            ))}
-            <span class="sr-only">{skill.level}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
-  </section>
+    <div class:list={["mt-10", line]}>
+      <p>I build apps and backends</p>
+      <IconStack label="Projects" items={projects} />
+    </div>
+    <div class:list={["mt-4", line]}>
+      <p>and make videos on YouTube</p>
+      <IconStack label="YouTube" items={[youtube]} />
+    </div>
+
+    <div class:list={["mt-10", line]}>
+      <p>You can also find me here</p>
+      <IconStack label="Social links" items={socials} />
+    </div>
+  </div>
+
+  <nav aria-label="Pages" class="mt-12 space-y-8 border-y border-dotted border-muted/50 py-12">
+    <ArrowLink href="/works" title="Projects" description="Apps, backends and engines I've built or am building." />
+    <ArrowLink href="/gear" title="Gear" description="Software and hardware I use daily." />
+    <ArrowLink href="/blog" title="Blog" description="Little stories from my life and work." />
+  </nav>
+
+  <div class="pt-12">
+    <Newsletter />
+  </div>
 </BaseLayout>

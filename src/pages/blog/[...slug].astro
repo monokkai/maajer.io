@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
-import BrowserFrame from '../../components/BrowserFrame.astro';
+import ArrowLink from '../../components/ArrowLink.astro';
 import BlogPage from '../../layouts/BlogPage.astro';
 import { dateLine, getPosts, type Post, postPath, readingTime } from '../../lib/blog';
 
@@ -29,13 +29,17 @@ const { title, description, heroImage } = post.data;
 	image={heroImage}
 	backHref="/blog"
 	backLabel="blog"
-	kicker={`${dateLine(post)} / ${readingTime(post)}`}
+	kicker={`${dateLine(post)}, ${readingTime(post)}`}
 >
 	{
 		heroImage && (
-			<BrowserFrame label={`maajer.io${postPath(post)}`} class="mt-8">
-				<Image src={heroImage} alt="" width={1200} loading="eager" class="aspect-[16/9] w-full object-cover object-[center_65%]" />
-			</BrowserFrame>
+			<Image
+				src={heroImage}
+				alt=""
+				width={1152}
+				loading="eager"
+				class="mt-10 aspect-[16/9] w-full rounded-2xl border border-line object-cover object-[center_65%]"
+			/>
 		)
 	}
 	<div class="prose prose-signoff mt-10">
@@ -43,13 +47,10 @@ const { title, description, heroImage } = post.data;
 	</div>
 	{
 		next && (
-			<a href={postPath(next)} class="group mt-14 flex items-center justify-between gap-4 border-t border-fg/60 pt-5">
-				<span>
-					<span class="block text-sm text-muted">Read next</span>
-					<span class="block font-display text-2xl leading-tight underline-offset-4 group-hover:underline">{next.data.title}</span>
-				</span>
-				<span aria-hidden="true" class="font-display text-3xl transition-transform group-hover:translate-x-1">→</span>
-			</a>
+			<nav aria-label="Read next" class="mt-16 border-t border-dotted border-muted/50 pt-10">
+				<p class="mb-4 text-sm text-muted">Read next</p>
+				<ArrowLink href={postPath(next)} title={next.data.title} description={next.data.description} />
+			</nav>
 		)
 	}
 </BlogPage>

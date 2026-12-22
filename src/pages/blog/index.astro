@@ -1,8 +1,10 @@
 ---
-import BlogCard from "../../components/BlogCard.astro";
+import { Image } from "astro:assets";
+import ListRow from "../../components/ListRow.astro";
+import Newsletter from "../../components/Newsletter.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getPosts } from "../../lib/blog";
+import { dateLine, getPosts, postPath, readingTime } from "../../lib/blog";
 
 const posts = await getPosts();
 ---
@@ -13,11 +15,33 @@ const posts = await getPosts();
 >
   <PageHeader title="Blog" subtitle="Little stories from my life and work." />
 
-  <ul class="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-    {posts.map((entry) => (
-      <li>
-        <BlogCard entry={entry} />
-      </li>
-    ))}
+  <ul class="mt-12 space-y-8">
+    {
+      posts.map((post, i) => (
+        <li class="photo-row">
+          <ListRow title={post.data.title} href={postPath(post)}>
+            {post.data.heroImage && (
+              <Image
+                slot="picture"
+                src={post.data.heroImage}
+                alt=""
+                width={360}
+                height={240}
+                style={`--tilt:${i % 2 ? 3 : -3}deg`}
+                class="photo mr-1 h-20 w-30 shrink-0 rounded-xl object-cover"
+              />
+            )}
+            <p class="text-muted">{post.data.description}</p>
+            <p class="mt-1 text-sm text-muted">
+              {dateLine(post)}, {readingTime(post)}
+            </p>
+          </ListRow>
+        </li>
+      ))
+    }
   </ul>
+
+  <div class="mt-12 border-t border-dotted border-muted/50 pt-10">
+    <Newsletter />
+  </div>
 </BaseLayout>

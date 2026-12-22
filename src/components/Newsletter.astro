@@ -1,0 +1,49 @@
+---
+// Email sign-up. Posts to Buttondown, which sends the confirmation email and keeps the list.
+// Until BUTTONDOWN_USERNAME is set in consts.ts nothing is sent, and the form says so.
+import { BUTTONDOWN_USERNAME } from "../consts";
+
+const action = BUTTONDOWN_USERNAME && `https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_USERNAME}`;
+---
+
+<section aria-labelledby="newsletter-title">
+  <h2 id="newsletter-title" class="text-xl font-medium">Newsletter</h2>
+  <p class="mt-1 text-muted">New videos, stories and what I learn while building apps.</p>
+  <form
+    id="newsletter"
+    action={action || undefined}
+    method="post"
+    class="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]"
+  >
+    <input
+      type="email"
+      name="email"
+      required
+      autocomplete="email"
+      aria-label="Email address"
+      placeholder="Enter your email address"
+      class="h-12 min-w-0 rounded-md bg-line px-4 placeholder:text-fg/70 pointer-coarse:text-[16px]"
+    />
+    {action && <input type="hidden" name="embed" value="1" />}
+    <button
+      type="submit"
+      class="h-12 cursor-pointer rounded-md bg-fg px-8 font-semibold text-bg transition-opacity hover:opacity-85"
+    >
+      Subscribe
+    </button>
+  </form>
+  {
+    !action && (
+      <>
+        <p id="newsletter-note" role="status" class="mt-3 text-sm text-muted empty:hidden" />
+        <script is:inline>
+          document.getElementById("newsletter").addEventListener("submit", (event) => {
+            event.preventDefault();
+            document.getElementById("newsletter-note").textContent =
+              "Sign-up isn't open yet, so your email wasn't saved. Try again soon.";
+          });
+        </script>
+      </>
+    )
+  }
+</section>

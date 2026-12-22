@@ -4,45 +4,37 @@ import csConsoleImg from "../assets/works/cs-console.png";
 import fitnessImg from "../assets/works/fitness-site.png";
 import ticketsImg from "../assets/works/inprogress.jpg";
 import microsImg from "../assets/works/micros.png";
+import { tiles, type Tile } from "./tiles";
 
 export type Work = {
   slug: string;
   name: string;
+  tile: Tile;
   kind: string;
   description: string;
   tags: string[];
   href?: string;
   image?: ImageMetadata;
   status?: string;
-  services?: { name: string; href: string }[];
   hidden?: boolean;
 };
-
-export type WorkView = Omit<Work, "image"> & { imageSrc?: string };
-
-export const repoLabel = (w: { href?: string }) =>
-  w.href ? w.href.replace(/^https?:\/\//, "") : "no public repo";
 
 export const works: Work[] = [
   {
     slug: "HandFit",
     name: "HandFit",
+    tile: tiles.handfit,
     kind: "Web app",
     description:
       "Full-stack fitness platform with auth, workout tracking, and nutrition endpoints. Built as microservices: an API gateway in front of nine services, with a Next.js frontend.",
     tags: ["Next.js", "TypeScript", "C#", "Go", "NGINX", "Docker"],
-    services: [
-      {
-        name: "HandFit",
-        href: "https://github.com/monokkai/HandFit",
-      },
-    ],
     href: "https://github.com/monokkai/HandFit",
     image: fitnessImg,
   },
   {
     slug: "agenda-app",
     name: "Monokky",
+    tile: tiles.monokky,
     kind: "Mobile app",
     description:
       "Cross-platform app for creating agendas, tasks and events - this is the iOS version. Plan your day on a year wall with streaks, track habits, keep daily notes and a journal, run projects with milestones and a Kanban board, and see what your subscriptions cost per month. Offline-first: everything lives in a local database on the device, with JSON backups you own.",
@@ -53,6 +45,7 @@ export const works: Work[] = [
   {
     slug: "mobile-git-core",
     name: "Mobile Git Core",
+    tile: tiles.rust,
     kind: "Rust engine",
     description:
       "Rust engine for a native mobile Git client and code editor: paste an HTTPS or SSH URL, clone the repo onto the device, edit files, stage whole files or single hunks, commit, pick a branch and push. Built on libgit2 and exposed to Swift through UniFFI, shipped as an XCFramework + Swift Package, with Kotlin bindings for Android planned. Security-first: sandboxed file access, HTTPS/SSH-only transport with TLS and host-key checks, and secrets that are never stored.",
@@ -63,6 +56,7 @@ export const works: Work[] = [
   {
     slug: "metrics-pipeline",
     name: "Go & C++ Metrics Pipeline",
+    tile: tiles.go,
     kind: "Backend",
     description:
       "Distributed metrics processing pipeline built with Go and C++. Go service handles API and orchestration, while C++ worker performs compute-heavy metric aggregation. Fully containerized with Docker, deployed on Kubernetes, and integrated with Prometheus for observability.",
@@ -72,6 +66,7 @@ export const works: Work[] = [
   {
     slug: "e2e-tickets",
     name: "E2E Tickets Selling App",
+    tile: tiles.go,
     kind: "Web app",
     description:
       "Full-stack ticketing platform for concerts and sports events.",
@@ -84,6 +79,7 @@ export const works: Work[] = [
   {
     slug: "nestjs-microservices",
     name: "NestJS Microservices",
+    tile: tiles.nestjs,
     kind: "Backend",
     description:
       "Distributed system with separate services for chat, orders, products, reviews, and auth.",
@@ -97,9 +93,14 @@ export const oldWorks: Work[] = [
   {
     slug: "file-manager",
     name: "C# Console File Manager",
+    tile: tiles.dotnet,
     kind: "Console app",
     description: "Command-line file management application.",
     tags: ["C#"],
     image: csConsoleImg,
   },
 ];
+
+const visible = (w: Work) => !w.hidden;
+export const visibleWorks = works.filter(visible);
+export const visibleOldWorks = oldWorks.filter(visible);

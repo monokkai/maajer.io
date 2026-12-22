@@ -1,0 +1,23 @@
+---
+// Drawn, not typed: the latin Inter file has no arrow glyphs. Proportions measured from the arrows on oliur.com.
+// Slides when its `group` link is hovered.
+interface Props {
+  back?: boolean;
+}
+
+const { back = false } = Astro.props;
+---
+
+<svg
+  class:list={[
+    "inline-block h-[0.61em] w-[0.66em] align-[0.04em] transition-transform",
+    back ? "mr-[0.4em] -scale-x-100 group-hover:-translate-x-0.5" : "ml-[0.3em] group-hover:translate-x-0.5",
+  ]}
+  viewBox="0 0 14 13"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  aria-hidden="true"
+>
+  <path d="M0 6.5h12.5M7 1l5.5 5.5L7 12"></path>
+</svg>

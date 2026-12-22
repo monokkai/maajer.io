@@ -2,7 +2,7 @@ type Theme = "light" | "invert";
 
 const KEY = "theme";
 const COLORS: Record<Theme, { bg: string; fg: string }> = {
-  light: { bg: "#fdfcf9", fg: "#1e3a5f" },
+  light: { bg: "#ffffff", fg: "#1f2937" },
   invert: { bg: "#202023", fg: "rgba(255, 255, 255, 0.92)" },
 };
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];

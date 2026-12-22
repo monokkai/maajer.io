@@ -4,17 +4,17 @@ import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
+// Theme button, switched off. To bring it back, uncomment this line, <Header /> below and the script in BaseHead.astro.
+// import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 interface Props {
 	title?: string;
 	description?: string;
 	image?: ImageMetadata;
-	wide?: boolean;
 }
 
-const { title, description = SITE_DESCRIPTION, image, wide = false } = Astro.props;
+const { title, description = SITE_DESCRIPTION, image } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_TITLE}` : `${SITE_TITLE} | Portfolio`;
 ---
 
@@ -24,8 +24,8 @@ const fullTitle = title ? `${title} | ${SITE_TITLE}` : `${SITE_TITLE} | Portfoli
 		<BaseHead title={fullTitle} description={description} image={image} />
 	</head>
 	<body class="flex min-h-dvh flex-col">
-		<Header />
-		<main class:list={['container-page flex-1 pt-6 pb-20 sm:pt-10', wide && 'max-w-[56rem]']}>
+		{/* <Header /> */}
+		<main class="container-page flex-1 pt-16 pb-20 sm:pt-28">
 			<slot />
 		</main>
 		<Footer />

@@ -1,0 +1,32 @@
+---
+import { type Tile, tileStyle } from "../data/tiles";
+import IconGlyph from "./IconGlyph.astro";
+
+interface Props {
+  label: string;
+  items: { label: string; href: string; tile: Tile }[];
+}
+
+const { label, items } = Astro.props;
+const isExternal = (href: string) => href.startsWith("http");
+---
+
+<ul class="stack" aria-label={label}>
+  {
+    items.map((item, i) => (
+      <li style={`--i:${i};--tilt:${i % 2 ? 5 : -5}deg`}>
+        <a
+          href={item.href}
+          aria-label={item.label}
+          class="stack-item block"
+          {...(isExternal(item.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
+          <span class="stack-tile" style={tileStyle(item.tile)}>
+            <IconGlyph tile={item.tile} />
+          </span>
+          <span class="stack-tip" aria-hidden="true">{item.label}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

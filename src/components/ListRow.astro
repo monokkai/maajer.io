@@ -1,0 +1,39 @@
+---
+// One row of a list page: picture, blue name, grey note on the right, text below.
+// Rows that lead to a page on this site are clickable as a whole.
+import Arrow from "./Arrow.astro";
+
+interface Props {
+  title: string;
+  href?: string;
+  external?: boolean;
+}
+
+const { title, href, external = false } = Astro.props;
+---
+
+<div class="relative flex gap-4">
+  <slot name="picture" />
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+      <h2 class="text-xl font-medium">
+        {
+          href ? (
+            <a
+              href={href}
+              class:list={["group text-link", !external && "after:absolute after:inset-0"]}
+              {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
+              {title}
+              <Arrow />
+            </a>
+          ) : (
+            title
+          )
+        }
+      </h2>
+      <div class="relative text-sm text-muted"><slot name="note" /></div>
+    </div>
+    <slot />
+  </div>
+</div>

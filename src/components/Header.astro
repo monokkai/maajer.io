@@ -1,46 +1,24 @@
 ---
-import { NAV_LINKS } from '../consts';
-
-const raw = Astro.url.pathname;
-const path = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
-const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
-
 // 8×8 pixel "invert" icon: outlined left half, filled right half.
-const ICON = ['..####..', '.#..###.', '#...####', '#...####', '#...####', '#...####', '.#..###.', '..####..'];
-const iconPath = ICON.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? `M${x} ${y}h1v1h-1z` : ''))).join('');
+const ICON = ["..####..", ".#..###.", "#...####", "#...####", "#...####", "#...####", ".#..###.", "..####.."];
+const iconPath = ICON.flatMap((row, y) => [...row].map((c, x) => (c === "#" ? `M${x} ${y}h1v1h-1z` : ""))).join("");
 ---
 
-<header class="pt-5 pb-2">
-	<nav aria-label="Main" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 text-sm">
-		{
-			NAV_LINKS.map((l) => (
-				<a
-					href={l.href}
-					aria-current={isActive(l.href) ? 'page' : undefined}
-					class:list={[
-						'py-1.5 underline-offset-[6px] transition-colors hover:underline',
-						isActive(l.href) ? 'underline decoration-1' : 'text-fg/80',
-					]}
-				>
-					{l.label}
-				</a>
-			))
-		}
-		<button
-			type="button"
-			data-theme-toggle
-			aria-label="Invert colors"
-			aria-pressed="false"
-			title="Invert colors"
-			class="-my-1 grid size-8 cursor-pointer place-items-center rounded-full text-fg/80 transition-transform hover:text-fg active:scale-90"
-		>
-			<svg width="14" height="14" viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
-				<path d={iconPath}></path>
-			</svg>
-		</button>
-	</nav>
+<header class="absolute top-4 right-4 sm:top-6 sm:right-6">
+  <button
+    type="button"
+    data-theme-toggle
+    aria-label="Invert colors"
+    aria-pressed="false"
+    title="Invert colors"
+    class="grid size-10 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:text-fg"
+  >
+    <svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+      <path d={iconPath}></path>
+    </svg>
+  </button>
 </header>
 
 <script>
-	import '../scripts/theme-toggle';
+  import "../scripts/theme-toggle";
 </script>

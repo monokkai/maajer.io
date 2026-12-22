@@ -1,0 +1,52 @@
+---
+import { Image } from "astro:assets";
+import { tileStyle } from "../data/tiles";
+import type { Work } from "../data/works";
+import IconGlyph from "./IconGlyph.astro";
+import ListRow from "./ListRow.astro";
+
+interface Props {
+  work: Work;
+}
+
+const { work } = Astro.props;
+---
+
+<article id={work.slug} class="scroll-mt-10">
+  <ListRow title={work.name} href={work.href} external>
+    <span
+      slot="picture"
+      class="grid size-10 shrink-0 place-items-center rounded-xl ring-1 ring-line"
+      style={tileStyle(work.tile)}
+    >
+      <IconGlyph tile={work.tile} />
+    </span>
+    <span slot="note">{work.kind}{work.status && `, ${work.status.toLowerCase()}`}</span>
+    <details class="more mt-1">
+      <summary class="flex items-start gap-4">
+        <span class="more-text flex-1">{work.description}</span>
+        <svg
+          class="more-plus mt-1 size-3.5 shrink-0 text-muted transition-[rotate]"
+          viewBox="0 0 14 14"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M7 1v12M1 7h12"></path>
+        </svg>
+      </summary>
+      <p class="mt-3 text-sm text-muted">{work.tags.join(", ")}</p>
+      {!work.href && <p class="mt-1 text-sm text-muted">No public repo, the code is available on request</p>}
+      {
+        work.image && (
+          <Image
+            src={work.image}
+            alt={`Screenshot of ${work.name}`}
+            width={920}
+            class="mt-4 aspect-[16/10] w-full rounded-xl border border-line object-cover object-top"
+          />
+        )
+      }
+    </details>
+  </ListRow>
+</article>

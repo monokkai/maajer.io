@@ -2,26 +2,24 @@
 import { SITE_TITLE, SOCIAL_LINKS } from "../consts";
 
 const links = [
-  { text: "GitHub", href: SOCIAL_LINKS.github },
-  { text: "LinkedIn", href: SOCIAL_LINKS.linkedin },
-  { text: "YouTube", href: SOCIAL_LINKS.youtube },
+  { name: "GitHub", href: SOCIAL_LINKS.github },
+  { name: "YouTube", href: SOCIAL_LINKS.youtube },
+  { name: "Instagram", href: SOCIAL_LINKS.instagram },
+  { name: "LinkedIn", href: SOCIAL_LINKS.linkedin },
 ];
 ---
 
-<footer class="container-page flex flex-col items-center gap-2 pb-10 text-center text-sm text-muted">
-  <div class="flex gap-4">
-    {links.map((l) => (
-      <a
-        href={l.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="underline-offset-4 hover:text-fg hover:underline"
-      >
-        {l.text}
-      </a>
-    ))}
-  </div>
-  <p>
-    © {new Date().getFullYear()} {SITE_TITLE}. All rights reserved.
-  </p>
+<footer class="container-page flex flex-wrap justify-between gap-x-8 gap-y-3 pb-12 text-sm text-muted">
+  <p>© {new Date().getFullYear()} {SITE_TITLE}</p>
+  <ul class="flex flex-wrap gap-x-5 gap-y-2">
+    {
+      links.map(({ name, href }) => (
+        <li>
+          <a href={href} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-fg">
+            {name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </footer>

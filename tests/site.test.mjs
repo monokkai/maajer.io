@@ -29,57 +29,41 @@ test("no Next.js leftovers", () => {
 
 // --- Task 1: tokens, fonts, theme, nav -------------------------------------
 
-test("themes: paper + navy ink by default, inverted craftz.dog charcoal + white text, remembered", () => {
+test("colours: white + dark grey + blue links; the dark tokens stay in the css for later", () => {
   const css = allCss();
-  const html = read("index.html");
-  for (const v of ["#fdfcf9", "#1e3a5f"])
+  assert.match(css, /--color-bg:\s*#fff(fff)?\b/i);
+  for (const v of ["#1f2937", "#2563eb"])
     assert.match(css, new RegExp(v, "i"), v);
-  assert.doesNotMatch(css, /#3b4bd8|#0b7a75|#a7b4ff/i);
-  assert.match(
-    css,
-    /\.theme-invert\s*\{[^}]*--color-bg:\s*#202023[^}]*--color-fg:\s*(#ffffffeb|rgba?\(255,\s*255,\s*255,\s*\.92\))/i,
-    "craftz.dog charcoal tokens"
-  );
+  assert.match(css, /\.theme-invert\s*\{[^}]*--color-bg:\s*#202023/i, "charcoal tokens");
   // the theme class must not collide with Tailwind's `invert` filter utility (it photo-inverts the page)
   assert.doesNotMatch(css, /:root\.invert\b/);
-  const inline = (
-    html.match(/<script(?![^>]*src=)[^>]*>[\s\S]*?<\/script>/g) || []
-  ).join("\n");
-  assert.match(inline, /localStorage/);
-  assert.match(inline, /classList\.add\(['"]theme-invert['"]\)/);
-  assert.match(html + css, /VT323/);
-  assert.doesNotMatch(html + css, /Pixelify/);
-  assert.match(html + css, /DM Sans/);
 });
 
-test("navbar: centered lowercase links, blog link replaced by a small invert-theme icon", () => {
-  const html = read("index.html");
-  const header = (html.match(/<header[\s\S]*?<\/header>/) || [""])[0];
-  for (const [href, label] of [
-    ["/", "home"],
-    ["/works", "works"],
-    ["/gear", "gear"],
+test("font: Inter only, with optical sizes", () => {
+  const all = read("index.html") + allCss();
+  assert.match(all, /font-family:\s*["']?Inter/);
+  assert.doesNotMatch(all, /VT323|DM Sans/);
+  assert.match(readFileSync("astro.config.mjs", "utf8"), /opsz/);
+});
+
+test("theme button is off, and nobody is left in dark without a way back", () => {
+  for (const page of ["index.html", "works/index.html"]) {
+    const html = read(page);
+    assert.doesNotMatch(html, /data-theme-toggle/, page);
+    assert.doesNotMatch(html, /theme-invert/, page);
+  }
+});
+
+test("every inner page has a way back", () => {
+  for (const [page, href] of [
+    ["works/index.html", "/"],
+    ["gear/index.html", "/"],
+    ["blog/index.html", "/"],
+    ["404.html", "/"],
+    ["gear/dji-mic/index.html", "/gear"],
+    ["blog/spain/index.html", "/blog"],
   ])
-    assert.match(
-      header,
-      new RegExp(`<a[^>]*href="${href}"[^>]*>\\s*${label}\\s*<`),
-      href
-    );
-  assert.doesNotMatch(header, /href="\/blog"/);
-  assert.match(header, /<button[^>]*data-theme-toggle[^>]*aria-label="[^"]+"/);
-  assert.match(header, /justify-center/);
-  assert.doesNotMatch(header, /Egør Määjer|<astro-island/);
-});
-
-test("theme switch animates with a pixel wave and respects reduced motion", () => {
-  const js =
-    readdirSync("dist/_astro")
-      .filter(f => f.endsWith(".js"))
-      .map(f => read(`_astro/${f}`))
-      .join("\n") + read("index.html");
-  assert.ok(/prefers-reduced-motion/.test(js), "respects reduced motion");
-  assert.ok(/data-theme-toggle/.test(js), "wired to the toggle");
-  assert.ok(/getContext\(["'`]2d["'`]\)/.test(js), "canvas pixel wave");
+    assert.match(read(page), new RegExp(`<a href="${href}"[^>]*>[\\s\\S]{0,600}?Back to`), page);
 });
 
 test("reduced motion rule shipped", () => {
@@ -150,94 +134,83 @@ test("404 page links home", () => {
   assert.ok(read("404.html").includes('href="/"'));
 });
 
-// --- home (Sarah-style: hi + short title + skills, nothing more) -------------
+// --- home ------------------------------------------------------------------------
 
-test("home: centered hi + short title + GitHub contribution graph + compact skills — nothing more", () => {
-  const html = read("index.html");
-  const main = (html.match(/<main[\s\S]*<\/main>/) || [""])[0];
+const mainOf = page =>
+  (read(page).match(/<main[\s\S]*<\/main>/) || [""])[0];
+
+test("home: greeting, description, icon links and arrow rows, nothing more", () => {
+  const main = mainOf("index.html");
   assert.match(main, /<h1[^>]*>\s*¡?hi[^<]+<\/h1>/i); // greeting wording is the owner's
   assert.match(main, /full-?stack mobile developer/i); // tagline wording is the owner's
-  assert.match(main, />Skills</);
-  for (const sk of [
-    "TypeScript",
-    "Python",
-    "Swift",
-    "Kotlin",
-    "AWS",
-    "Go",
-    "Rust",
-  ])
-    assert.ok(main.includes(sk), sk);
-  assert.match(
-    main,
-    /<ul[^>]*max-w-(sm|md)[^>]*text-(xs|sm)/,
-    "compact skills list"
-  );
-  for (const gone of [
-    ">Work<",
-    ">Bio<",
-    ">I ♥<",
-    ">On the web<",
-    "based in Alicante",
-  ])
-    assert.ok(!main.includes(gone), `should be gone: ${gone}`);
+  for (const host of ["github.com/monokkai", "instagram.com/", "linkedin.com/in/", "youtube.com/@"])
+    assert.ok(main.includes(host), host);
+  for (const href of ["/works", "/gear", "/blog"])
+    assert.match(main, new RegExp(`<a href="${href}" class="group block">[\\s\\S]*?<svg`), `${href} arrow row`);
+  assert.doesNotMatch(main, /contributions|>Skills<|<astro-island|<canvas/);
 });
 
-test("home shows the GitHub contribution graph instead of the pixel sketch", () => {
-  const main = (read("index.html").match(/<main[\s\S]*<\/main>/) || [""])[0];
-  assert.doesNotMatch(main, /hero-dither/);
-  const svg = (main.match(
-    /<svg[^>]*aria-label="[^"]*contributions[^"]*"[\s\S]*?<\/svg>/
-  ) || [""])[0];
-  assert.ok(svg, "contribution graph svg");
-  const cells = svg.match(/<rect\b/g) || [];
-  assert.ok(cells.length >= 300, `day squares: ${cells.length}`);
-  assert.match(
-    svg,
-    /<title>\d+ contributions? on [A-Z][a-z]{2} \d{1,2}, \d{4}<\/title>|<title>No contributions on /
-  );
-  assert.match(main, /[\d,]+<\/span>\s*contributions in the last year/);
-  assert.match(main, /href="https:\/\/github\.com\/monokkai"/);
+test("home: every project icon is labelled and jumps to that project", () => {
+  const main = mainOf("index.html");
+  const works = mainOf("works/index.html");
+  const icons = [...main.matchAll(/<a href="\/works#([^"]+)" aria-label="([^"]+)"/g)];
+  assert.ok(icons.length >= 5, `project icons: ${icons.length}`);
+  for (const [, slug, label] of icons) {
+    assert.ok(label.length > 3, slug);
+    assert.ok(works.includes(`id="${slug}"`), `#${slug} exists on the projects page`);
+  }
 });
 
-test("contribution parser reads GitHub's calendar markup", async () => {
-  const { parseContributions } = await import(
-    "../src/lib/github-contributions.js"
-  );
-  const html = `
-    <td data-date="2025-12-07" id="contribution-day-component-0-1" data-level="3" class="ContributionCalendar-day"></td>
-    <td data-date="2025-11-30" id="contribution-day-component-0-0" data-level="2" class="ContributionCalendar-day"></td>
-    <td data-date="2025-12-14" id="contribution-day-component-0-2" data-level="0" class="ContributionCalendar-day"></td>
-    <tool-tip for="contribution-day-component-0-0" popover="manual">9 contributions on November 30th.</tool-tip>
-    <tool-tip for="contribution-day-component-0-1" popover="manual">1,020 contributions on December 7th.</tool-tip>
-    <tool-tip for="contribution-day-component-0-2" popover="manual">No contributions on December 14th.</tool-tip>`;
-  const { days, total } = parseContributions(html);
-  assert.deepEqual(
-    days.map(d => d.date),
-    ["2025-11-30", "2025-12-07", "2025-12-14"],
-    "sorted by date"
-  );
-  assert.deepEqual(
-    days.map(d => d.count),
-    [9, 1020, 0]
-  );
-  assert.deepEqual(
-    days.map(d => d.level),
-    [2, 3, 0]
-  );
-  assert.equal(total, 1029);
-  assert.deepEqual(parseContributions("<html>nothing here</html>"), {
-    days: [],
-    total: 0,
-  });
+test("home: the marker on the job title opens a card with the whole stack, for mouse, keyboard and touch", () => {
+  const main = mainOf("index.html");
+  assert.match(main, /<span class="marker" tabindex="0" aria-describedby="stack-card">\s*Full-Stack Mobile Developer/);
+  const card = main.slice(main.indexOf('id="stack-card"'), main.indexOf("default guy"));
+  for (const sk of ["TypeScript", "Python", "Swift", "Go", "AWS", "Kotlin", "Rust"])
+    assert.ok(card.includes(sk), sk);
+  assert.match(allCss(), /\.marker:(is|where)?\(?:?hover/);
+  assert.match(allCss(), /\.marker\s*\{[^}]*cursor:\s*pointer/);
+  for (const colour of ["#3776ab", "#ffd43b", "#252f3e", "#f90", "#7f52ff"])
+    assert.ok(card.includes(colour), `original logo colour ${colour}`);
 });
 
-// --- Works (sarahli.ca layout, craftz.dog badges) ------------------------------
+test("footer: social links on every page, no 'say hi' line", () => {
+  for (const page of ["index.html", "works/index.html", "gear/index.html", "blog/spain/index.html", "404.html"]) {
+    const html = read(page);
+    const footer = (html.match(/<footer[\s\S]*?<\/footer>/) || [""])[0];
+    for (const host of ["github.com/monokkai", "youtube.com/@", "instagram.com/", "linkedin.com/in/"])
+      assert.ok(footer.includes(host), `${page}: ${host}`);
+    assert.doesNotMatch(html, /Want to say hi/);
+  }
+});
+
+test("newsletter: on home and blog; without an account it sends nothing and says so", () => {
+  const user = readFileSync("src/consts.ts", "utf8").match(/BUTTONDOWN_USERNAME: string = "([^"]*)"/)[1];
+  for (const page of ["index.html", "blog/index.html"]) {
+    const html = read(page);
+    const form = (html.match(/<form id="newsletter"[\s\S]*?<\/form>/) || [""])[0];
+    assert.match(form, /method="post"/, "the address never lands in the URL");
+    assert.match(form, /<input[^>]*type="email"[^>]*name="email"[^>]*required/, page);
+    assert.match(form, /<button[^>]*type="submit"/, page);
+    if (user) assert.ok(form.includes(`action="https://buttondown.com/api/emails/embed-subscribe/${user}"`));
+    else {
+      assert.doesNotMatch(form, /action=/);
+      assert.match(html, /your email wasn't saved/);
+    }
+  }
+});
+
+test("the whole site is scaled to 0.9", () => {
+  assert.match(allCss(), /html\s*\{[^}]*font-size:\s*90%/);
+});
+
+// --- projects ----------------------------------------------------------------------
 
 const allWorks = [
   "Go &amp; C++ Metrics Pipeline",
   "NestJS Microservices",
-  "Fitness Site",
+  "HandFit",
+  "Monokky",
+  "Mobile Git Core",
   "C# Console File Manager",
 ];
 const hiddenWorks = [
@@ -245,9 +218,10 @@ const hiddenWorks = [
   "DevSecOps CLI Tool",
   "E2E Tickets Selling App",
 ];
-const oldLinks = [
+const repoLinks = [
   "monokkai/Nest.js-Microservices-Arcitecture",
-  "monokkai/fitness-site-front",
+  "monokkai/HandFit",
+  "monokkai/mobile-git-core",
   "monokkai/go-cpp-metrics-pipeline",
 ];
 const deadRepos = [
@@ -258,48 +232,60 @@ const deadRepos = [
   "final-nestjs-project",
 ];
 
-test("works: title, every project listed server-side, interactive island", () => {
+test("works: every visible project is listed with its full text and tech, hidden ones are not", () => {
   const html = read("works/index.html");
-  assert.match(html, /<h1[^>]*font-display[^>]*>[^<]+<\/h1>/); // title wording is the owner's
   for (const n of allWorks) assert.ok(html.includes(n), n);
   for (const n of hiddenWorks)
     assert.ok(!html.includes(n), `hidden for now: ${n}`);
-  assert.match(html, /<astro-island/);
-  assert.ok(!html.includes("✦"), "old star marker replaced");
-  assert.match(
-    html,
-    /<span[^>]*font-display[^>]*>\s*&gt;\s*<\/span>/,
-    "terminal prompt marker"
-  );
+  for (const text of [
+    "with a Next.js frontend.",
+    "with JSON backups you own.",
+    "secrets that are never stored.",
+    "Prometheus for observability.",
+    "Next.js, TypeScript, C#, Go, NGINX, Docker",
+  ])
+    assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /<astro-island/);
 });
 
-test("works: uses the owner's old project links and no dead ones", () => {
+test("works: rows are short, a click opens the rest without needing a script", () => {
+  const articles = mainOf("works/index.html").match(/<article[\s\S]*?<\/article>/g) || [];
+  assert.equal(articles.length, allWorks.length);
+  for (const a of articles) {
+    assert.match(a, /<details class="more[^"]*">\s*<summary/, a.slice(0, 80));
+    assert.doesNotMatch(a, /<summary[\s\S]*?<a\b[\s\S]*?<\/summary>/, "no link inside the toggle");
+  }
+  assert.match(allCss(), /line-clamp:\s*2/);
+});
+
+test("works: screenshots are optimised and described", () => {
+  const imgs = imgTags(mainOf("works/index.html"));
+  assert.ok(imgs.length >= 4, `screenshots: ${imgs.length}`);
+  for (const t of imgs) {
+    assert.match(t, /src="\/_astro\/[^"]+\.webp"/, t);
+    assert.match(t, /alt="Screenshot of [^"]+"/, t);
+  }
+});
+
+test("works: skills with their levels are at the end of the page", () => {
+  const main = mainOf("works/index.html");
+  const skills = main.slice(main.indexOf(">Skills<"));
+  for (const sk of ["TypeScript", "Python", "Swift", "Kotlin", "AWS", "Go", "Rust", "Experienced", "Basic"])
+    assert.ok(skills.includes(sk), sk);
+});
+
+test("works: project names link to the owner's repos, no dead ones", () => {
   const html = read("works/index.html");
-  for (const l of oldLinks) assert.ok(html.includes(`github.com/${l}`), l);
+  for (const l of repoLinks) assert.ok(html.includes(`href="https://github.com/${l}"`), l);
   for (const r of deadRepos)
     assert.doesNotMatch(html, new RegExp(`monokkai/${r}(&quot;|")`), r);
 });
 
-test("works: project screenshots from the old site are shown", () => {
-  const html = read("works/index.html");
-  for (const img of ["micros", "fitness-site", "cs-console"])
-    assert.match(
-      html,
-      new RegExp(`/_astro/${img}\\.[^"&]*\\.(webp|png|jpg)`),
-      img
-    );
-});
-
-test("works: selected project shows a browser frame and craftz-style badges", () => {
-  const html = read("works/index.html");
-  assert.match(html, /github\.com\/monokkai\/go-cpp-metrics-pipeline/);
-  for (const b of [">type<", ">stack<"]) assert.ok(html.includes(b), b);
-});
-
 // --- other pages share the look ------------------------------------------------
 
-test("gear, blog, post and 404 titles use the display font; no leftover old classes", () => {
+test("all pages share the look: one light lead title, no leftover old classes", () => {
   for (const page of [
+    "works/index.html",
     "gear/index.html",
     "gear/dji-mic/index.html",
     "blog/index.html",
@@ -307,8 +293,9 @@ test("gear, blog, post and 404 titles use the display font; no leftover old clas
     "404.html",
   ]) {
     const html = read(page);
-    assert.match(html, /<h1[^>]*class="[^"]*font-display/, page);
-    assert.doesNotMatch(html, /lightGray|darkGray|w-\[90%\]/, page);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, page);
+    assert.match(html, /class="[^"]*\blead\b[^"]*"[^>]*>\s*<h1/, page);
+    assert.doesNotMatch(html, /class="[^"]*(font-display|lightGray|darkGray|w-\[90%\])/, page);
   }
 });
 
@@ -317,43 +304,12 @@ test("post body is styled prose", () => {
   assert.match(allCss(), /\.prose/);
 });
 
-test("works: Fitness Site lists its microservices with real repo links", () => {
-  const html = read("works/index.html");
-  for (const s of [
-    "API gateway",
-    "auth",
-    "users",
-    "training",
-    "rewards",
-    "notification",
-    "cookie",
-    "guards",
-    "NGINX",
-  ])
-    assert.ok(html.includes(s), s);
-  for (const repo of [
-    "Api-Gateway",
-    "Auth",
-    "Users",
-    "Training",
-    "Rewards",
-    "Notification",
-    "Cookie",
-    "Guards",
-    "Nginx",
-  ])
-    assert.ok(
-      html.includes(`github.com/monokkai/Fitness-Site-${repo}-Service`),
-      repo
-    );
-});
-
-test("gear: minimal rows like the old site — small icon, name, description, Buy", () => {
+test("gear: minimal rows: small picture, name, description, Buy", () => {
   const html = read("gear/index.html");
   const icons = imgTags(html).filter(t => /class="[^"]*\bsize-full\b/.test(t));
   assert.ok(icons.length >= 6, `small icons: ${icons.length}`);
-  const buys = html.match(/<a[^>]*target="_blank"[^>]*>\s*Buy\s*<\/a>/g) || [];
-  assert.ok(buys.length >= 6, `Buy buttons: ${buys.length}`);
+  const buys = html.match(/<a[^>]*target="_blank"[^>]*aria-label="Buy [^"]+"[^>]*>\s*Buy\s*<\/a>/g) || [];
+  assert.ok(buys.length >= 6, `Buy links: ${buys.length}`);
   assert.doesNotMatch(html, /aspect-\[4\/3\]/, "no big image tiles");
 });
 
@@ -366,28 +322,13 @@ test("gear item page: small image, no big frame", () => {
   assert.doesNotMatch(html, /aspect-\[16\/10\]/);
 });
 
-test("works: agenda app (Monokky) first with its collage, Mobile Git Core second", () => {
+test("works: Monokky has no public repo and says so", () => {
   const html = read("works/index.html");
-  const listOrder = [
-    ...html.matchAll(
-      /leading-snug whitespace-nowrap md:whitespace-normal">([^<]+)</g
-    ),
-  ].map(m => m[1]);
-  assert.equal(listOrder[1], "Mobile Git Core"); // first project's name is the owner's (currently "Monokky")
-  assert.ok(
-    !html.includes("agenda-app-apple"),
-    "private repo: no link, no address"
-  );
-  assert.match(html, />no public repo</, "frame label for a private repo");
-  assert.match(html, /available on request/i);
-  assert.match(
-    html,
-    /<img[^>]*src="\/_astro\/agenda-app\.[^"]+"/,
-    "collage shown in the frame"
-  );
-  assert.ok(html.includes("github.com/monokkai/mobile-git-core"));
-  for (const s of ["SwiftUI", "Kotlin", "libgit2", "UniFFI"])
-    assert.ok(html.includes(s), s);
+  assert.ok(!html.includes("agenda-app-apple"), "private repo: no link, no address");
+  const monokky = (html.match(/<article id="agenda-app"[\s\S]*?<\/article>/) || [""])[0];
+  assert.match(monokky, /available on request/i);
+  assert.doesNotMatch(monokky, /<a\b/);
+  assert.match(monokky, /<img[^>]*src="\/_astro\/agenda-app\.[^"]+"/);
 });
 
 // --- final review fixes ------------------------------------------------------------
@@ -411,21 +352,6 @@ test("review: footer copyright keeps AA contrast (no extra opacity)", () => {
   assert.doesNotMatch(footer, /opacity-\d+/);
 });
 
-test("review: empty skill squares are visible", () => {
-  const main = (read("index.html").match(/<main[\s\S]*<\/main>/) || [""])[0];
-  assert.match(main, /bg-fg\/30/);
-  assert.doesNotMatch(main, /size-1\.5 bg-line/);
-});
-
-test("review: service links have a visible underline", () => {
-  const js = readdirSync("dist/_astro")
-    .filter(f => /^WorksExplorer.*\.js$/.test(f))
-    .map(f => read(`_astro/${f}`))
-    .join("");
-  assert.match(js, /decoration-fg\/50/);
-  assert.doesNotMatch(js, /underline decoration-line/);
-});
-
 test("review: only the latin normal font files are preloaded", () => {
   const preloads =
     read("index.html").match(/<link rel="preload"[^>]*as="font"/g) || [];
@@ -443,13 +369,15 @@ test("review: share image is a resized jpg, not the 4.5MB original", () => {
 
 // --- blog design ---------------------------------------------------------------
 
-test("blog list: one small even grid of all posts, no featured/older split", () => {
+test("blog list: a small photo, title, date and reading time per post, newest first", () => {
   const html = read("blog/index.html");
-  assert.doesNotMatch(html, /Older posts/i);
-  assert.match(html, /<ul[^>]*grid[^>]*sm:grid-cols-2[^>]*lg:grid-cols-3/);
-  const cards = html.match(/<li>\s*<a[^>]*href="\/blog\/[^"]+"/g) || [];
-  assert.equal(cards.length, 2, "every post is a grid card");
-  assert.match(html, /\d+ min read/);
+  const rows = html.match(/<li class="photo-row">[\s\S]*?<\/li>/g) || [];
+  assert.equal(rows.length, 2, "every post is a row");
+  for (const row of rows) {
+    assert.match(row, /<img[^>]*src="\/_astro\//);
+    assert.match(row, /<a[^>]*href="\/blog\/[^"]+"/);
+    assert.match(row, /\d+ min read/);
+  }
   assert.ok(
     html.indexOf("Moving to Spain") < html.indexOf("My Story"),
     "newest first"
@@ -463,10 +391,10 @@ test("dev toolbar is turned off for this project", () => {
   );
 });
 
-test("post page: framed hero, reading time, link to the next post", () => {
+test("post page: hero photo, reading time, link to the next post", () => {
   const spain = read("blog/spain/index.html");
   assert.match(spain, /\d+ min read/);
-  assert.match(spain, /blog\/spain<\/span>/);
+  assert.ok(imgTags(spain).some(t => /aspect-\[16\/9\]/.test(t)), "hero photo");
   assert.match(spain, /<a[^>]*href="\/blog\/my-story"[^>]*>[\s\S]*?My Story/);
 });
 
@@ -521,34 +449,4 @@ test("Monokky preview: phones on a dark background", async () => {
       lum(x, y) < 40,
       `corner (${x},${y}) is dark: ${lum(x, y).toFixed(0)}`
     );
-});
-
-test("works: project list items show a pointer cursor on hover", () => {
-  const html = read("works/index.html");
-  const items = html.match(/<button[^>]*aria-pressed[^>]*>/g) || [];
-  assert.ok(items.length >= 5, `project buttons: ${items.length}`);
-  for (const b of items) assert.match(b, /\bcursor-pointer\b/, b);
-});
-
-// --- version 3: home diorama ------------------------------------------------
-
-test("home: 3D diorama island on top, with plain links to every object and a still fallback", () => {
-  const html = read("index.html");
-  const main = (html.match(/<main[\s\S]*<\/main>/) || [""])[0];
-  assert.match(main, /<astro-island[^>]*component-url="[^"]*Diorama[^"]*"/);
-  assert.ok(main.indexOf("data-diorama") < main.indexOf("<h1"), "diorama comes before the greeting");
-  assert.match(main, /id="about"/, "clicking me scrolls to the greeting");
-  for (const href of ['href="/works"', 'href="/blog"', 'href="/gear"', 'href="https://github.com/monokkai"'])
-    assert.ok(main.includes(href), href);
-  assert.ok(existsSync("dist/images/diorama-still.jpg"));
-});
-
-test("diorama model: small glb that names every clickable object and has the sit pose", () => {
-  const glb = readFileSync("dist/models/diorama.glb");
-  assert.equal(glb.subarray(0, 4).toString(), "glTF");
-  assert.ok(glb.length < 1_000_000, `model stays under 1 MB (${glb.length})`);
-  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
-  const names = new Set(json.nodes.map(n => n.name));
-  for (const n of ["me", "laptop", "phone", "books", "lamp", "board"]) assert.ok(names.has(n), n);
-  assert.ok(json.animations.some(a => a.name === "sit"), "sit animation");
 });

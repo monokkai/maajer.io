@@ -17,21 +17,14 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: "VT323",
-      cssVariable: "--font-vt323",
-      weights: ["400"],
-      styles: ["normal"],
-      subsets: ["latin", "latin-ext"],
-      fallbacks: ["monospace"],
-    },
-    {
-      provider: fontProviders.google(),
-      name: "DM Sans",
-      cssVariable: "--font-dm-sans",
-      weights: ["300 700"],
+      name: "Inter",
+      cssVariable: "--font-inter",
+      weights: ["300 600"],
       styles: ["normal"],
       subsets: ["latin", "latin-ext"],
       fallbacks: ["system-ui", "sans-serif"],
+      // optical sizes: tighter letters at 24px, looser at 14px
+      options: { experimental: { variableAxis: { opsz: [["14", "32"]] } } },
     },
   ],
 });
